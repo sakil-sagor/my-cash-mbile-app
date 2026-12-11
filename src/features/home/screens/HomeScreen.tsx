@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomNavBar } from '@/features/home/components/BottomNavBar';
+import { SideMenuDrawer } from '@/features/home/components/SideMenuDrawer';
 import { SummaryCard } from '@/features/home/components/SummaryCard';
 
 export function HomeScreen() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.content}>
@@ -26,7 +30,8 @@ export function HomeScreen() {
           />
         </View>
       </View>
-      <BottomNavBar />
+      <BottomNavBar onMenuPress={() => setMenuOpen(true)} />
+      <SideMenuDrawer visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </SafeAreaView>
   );
 }

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
-type NavItemId = 'home' | 'history' | 'add' | 'loans' | 'reports';
+type NavItemId = 'home' | 'history' | 'add' | 'loans' | 'menu';
 
 interface NavItem {
   id: NavItemId;
@@ -19,13 +19,17 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'history', label: 'History', icon: 'clock' },
   { id: 'add', label: 'Add', icon: 'plus', isCenter: true },
   { id: 'loans', label: 'Loans', icon: 'credit-card' },
-  { id: 'reports', label: 'Reports', icon: 'bar-chart-2' },
+  { id: 'menu', label: 'Menu', icon: 'menu' },
 ];
 
 const ACTIVE_COLOR = '#2563eb';
 const INACTIVE_COLOR = '#94a3b8';
 
-export function BottomNavBar() {
+interface BottomNavBarProps {
+  onMenuPress: () => void;
+}
+
+export function BottomNavBar({ onMenuPress }: BottomNavBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -49,12 +53,14 @@ export function BottomNavBar() {
 
         const isActive = item.id === 'home';
         const color = isActive ? ACTIVE_COLOR : INACTIVE_COLOR;
+        const onPress = item.id === 'menu' ? onMenuPress : undefined;
 
         return (
           <Pressable
             key={item.id}
             accessibilityRole="button"
             accessibilityLabel={item.label}
+            onPress={onPress}
             style={styles.item}
           >
             <Feather name={item.icon} size={22} color={color} />
