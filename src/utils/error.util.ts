@@ -2,6 +2,10 @@ import { isAxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api.types';
 
 export function parseApiError(error: unknown): string {
+  if (typeof error === 'string') {
+    return error;
+  }
+
   if (isAxiosError<ApiErrorResponse>(error)) {
     const apiMessage = error.response?.data?.error?.message;
     if (apiMessage) return apiMessage;

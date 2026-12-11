@@ -44,5 +44,12 @@ export function getGoogleClientIdForPlatform(): string {
 
 export function isGoogleSignInConfigured(): boolean {
   const { webClientId, iosClientId, androidClientId } = getGoogleClientConfig();
-  return Boolean(webClientId || iosClientId || androidClientId);
+
+  if (Platform.OS === 'ios') {
+    return Boolean(iosClientId);
+  }
+  if (Platform.OS === 'android') {
+    return Boolean(androidClientId);
+  }
+  return Boolean(webClientId);
 }
