@@ -49,6 +49,8 @@ export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
     onClose();
     if (itemId === 'category') {
       navigation.navigate('Categories');
+    } else if (itemId === 'reports') {
+      navigation.navigate('Reports');
     }
   }
 

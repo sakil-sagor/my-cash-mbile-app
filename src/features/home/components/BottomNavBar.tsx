@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
-type NavItemId = 'home' | 'history' | 'add' | 'loans' | 'menu';
+type NavItemId = 'home' | 'reports' | 'add' | 'loans' | 'menu';
 
 interface NavItem {
   id: NavItemId;
@@ -16,7 +16,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'history', label: 'History', icon: 'clock' },
+  { id: 'reports', label: 'Reports', icon: 'bar-chart-2' },
   { id: 'add', label: 'Add', icon: 'plus', isCenter: true },
   { id: 'loans', label: 'Loans', icon: 'credit-card' },
   { id: 'menu', label: 'Menu', icon: 'menu' },
@@ -26,10 +26,10 @@ const ACTIVE_COLOR = '#2563eb';
 const INACTIVE_COLOR = '#94a3b8';
 
 interface BottomNavBarProps {
-  activeTab?: 'home' | 'history';
+  activeTab?: 'home' | 'reports';
   onMenuPress: () => void;
   onAddPress: () => void;
-  onHistoryPress: () => void;
+  onReportsPress: () => void;
   onHomePress?: () => void;
 }
 
@@ -37,7 +37,7 @@ export function BottomNavBar({
   activeTab = 'home',
   onMenuPress,
   onAddPress,
-  onHistoryPress,
+  onReportsPress,
   onHomePress,
 }: BottomNavBarProps) {
   const insets = useSafeAreaInsets();
@@ -64,14 +64,14 @@ export function BottomNavBar({
 
         const isActive =
           (item.id === 'home' && activeTab === 'home') ||
-          (item.id === 'history' && activeTab === 'history');
+          (item.id === 'reports' && activeTab === 'reports');
         const color = isActive ? ACTIVE_COLOR : INACTIVE_COLOR;
 
         let onPress: (() => void) | undefined;
         if (item.id === 'menu') {
           onPress = onMenuPress;
-        } else if (item.id === 'history') {
-          onPress = onHistoryPress;
+        } else if (item.id === 'reports') {
+          onPress = onReportsPress;
         } else if (item.id === 'home') {
           onPress = onHomePress;
         }

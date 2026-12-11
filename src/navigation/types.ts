@@ -7,7 +7,7 @@ export type AppStackParamList = {
   Home: undefined;
   Categories: undefined;
   AddTransaction: undefined;
-  History: undefined;
+  Reports: undefined;
 };
 
 export type RootStackParamList = {

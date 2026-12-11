@@ -1,29 +1,40 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import {
-  CATEGORY_ICON_OPTIONS,
-  type CategoryIconName,
-} from '@/features/category/constants/default-icons';
 import type { TransactionDto } from '@/types/api.types';
 import { formatDisplayDate } from '@/utils/date.util';
 import { formatEuroAmount } from '@/utils/money.util';
 import { getTransactionTypeOption } from '../constants/transaction-types';
 
-function resolveIcon(icon: string): CategoryIconName {
-  if ((CATEGORY_ICON_OPTIONS as string[]).includes(icon)) {
-    return icon as CategoryIconName;
-  }
-  return 'tag';
-}
-
 interface TransactionListItemProps {
   transaction: TransactionDto;
+}
+
+function getTransactionTitle(transaction: TransactionDto): string {
+  const personName = transaction.personName?.trim();
+  if (personName) {
+    return personName;
+  }
+
+  const note = transaction.note?.trim();
+  if (note) {
+    return note;
+  }
+
+  return transaction.category.name;
 }
 
 export function TransactionListItem({ transaction }: TransactionListItemProps) {
   const typeOption = getTransactionTypeOption(transaction.type);
   const isOutflow =
     transaction.type === 'EXPENSE' || transaction.type === 'LENT';
+  const title = getTransactionTitle(transaction);
+  const showCategoryInSubtitle = title !== transaction.category.name;
+
+  const subtitleParts = [
+    ...(showCategoryInSubtitle ? [transaction.category.name] : []),
+    typeOption.label,
+    formatDisplayDate(transaction.date),
+  ];
 
   return (
     <View style={styles.row}>
@@ -37,7 +48,7 @@ export function TransactionListItem({ transaction }: TransactionListItemProps) {
         ]}
       >
         <Feather
-          name={resolveIcon(transaction.category.icon)}
+          name={typeOption.icon}
           size={18}
           color={typeOption.iconColor}
         />
@@ -45,18 +56,11 @@ export function TransactionListItem({ transaction }: TransactionListItemProps) {
 
       <View style={styles.meta}>
         <Text style={styles.title} numberOfLines={1}>
-          {transaction.category.name}
+          {title}
         </Text>
         <Text style={styles.subtitle} numberOfLines={1}>
-          {typeOption.label}
-          {transaction.personName ? ` · ${transaction.personName}` : ''}
-          {` · ${formatDisplayDate(transaction.date)}`}
+          {subtitleParts.join(' · ')}
         </Text>
-        {transaction.note ? (
-          <Text style={styles.note} numberOfLines={1}>
-            {transaction.note}
-          </Text>
-        ) : null}
       </View>
 
       <Text
@@ -104,10 +108,6 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 12,
     color: '#64748b',
-  },
-  note: {
-    fontSize: 12,
-    color: '#94a3b8',
   },
   amount: {
     fontSize: 15,

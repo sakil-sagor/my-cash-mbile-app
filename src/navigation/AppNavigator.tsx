@@ -1,8 +1,8 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CategoriesScreen } from '@/features/category/screens/CategoriesScreen';
 import { HomeScreen } from '@/features/home/screens/HomeScreen';
+import { ReportsScreen } from '@/features/home/screens/ReportsScreen';
 import { AddTransactionScreen } from '@/features/transaction/screens/AddTransactionScreen';
-import { HistoryScreen } from '@/features/transaction/screens/HistoryScreen';
 import type { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -40,11 +40,11 @@ export function AppNavigator() {
         }}
       />
       <Stack.Screen
-        name="History"
-        component={HistoryScreen}
+        name="Reports"
+        component={ReportsScreen}
         options={{
           ...stackHeaderOptions,
-          title: 'History',
+          title: 'Reports',
         }}
       />
     </Stack.Navigator>
