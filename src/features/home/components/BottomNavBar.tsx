@@ -1,0 +1,121 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type FeatherIconName = ComponentProps<typeof Feather>['name'];
+
+type NavItemId = 'home' | 'history' | 'add' | 'loans' | 'reports';
+
+interface NavItem {
+  id: NavItemId;
+  label: string;
+  icon: FeatherIconName;
+  isCenter?: boolean;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'history', label: 'History', icon: 'clock' },
+  { id: 'add', label: 'Add', icon: 'plus', isCenter: true },
+  { id: 'loans', label: 'Loans', icon: 'credit-card' },
+  { id: 'reports', label: 'Reports', icon: 'bar-chart-2' },
+];
+
+const ACTIVE_COLOR = '#2563eb';
+const INACTIVE_COLOR = '#94a3b8';
+
+export function BottomNavBar() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+      {NAV_ITEMS.map((item) => {
+        if (item.isCenter) {
+          return (
+            <Pressable
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              style={styles.centerSlot}
+            >
+              <View style={styles.addButton}>
+                <Feather name={item.icon} size={26} color="#fff" />
+              </View>
+              <Text style={styles.addLabel}>{item.label}</Text>
+            </Pressable>
+          );
+        }
+
+        const isActive = item.id === 'home';
+        const color = isActive ? ACTIVE_COLOR : INACTIVE_COLOR;
+
+        return (
+          <Pressable
+            key={item.id}
+            accessibilityRole="button"
+            accessibilityLabel={item.label}
+            style={styles.item}
+          >
+            <Feather name={item.icon} size={22} color={color} />
+            <Text style={[styles.label, { color }]}>{item.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#e2e8f0',
+    paddingTop: 10,
+    paddingHorizontal: 8,
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  item: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 4,
+  },
+  centerSlot: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 4,
+    marginTop: -22,
+  },
+  addButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#2563eb',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#2563eb',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  addLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: ACTIVE_COLOR,
+  },
+  label: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+});

@@ -1,65 +1,48 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { Button } from '@/components/ui/Button';
-import { useAuth } from '@/hooks/useAuth';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { BottomNavBar } from '@/features/home/components/BottomNavBar';
+import { SummaryCard } from '@/features/home/components/SummaryCard';
 
 export function HomeScreen() {
-  const { user, logout } = useAuth();
-
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>My Cash</Text>
-      <Text style={styles.subtitle}>You are signed in</Text>
-
-      <View style={styles.card}>
-        <Text style={styles.label}>Email</Text>
-        <Text style={styles.value}>{user?.email}</Text>
-        {user?.name ? (
-          <>
-            <Text style={styles.label}>Name</Text>
-            <Text style={styles.value}>{user.name}</Text>
-          </>
-        ) : null}
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <View style={styles.content}>
+        <View style={styles.cardsRow}>
+          <SummaryCard
+            title="Income"
+            amount="€0.00"
+            subtitle="This Month"
+            icon="trending-up"
+            backgroundColor="#ecfdf5"
+            iconColor="#059669"
+          />
+          <SummaryCard
+            title="Expense"
+            amount="€0.00"
+            subtitle="This Month"
+            icon="trending-down"
+            backgroundColor="#fff1f2"
+            iconColor="#e11d48"
+          />
+        </View>
       </View>
-
-      <Button title="Sign Out" variant="secondary" onPress={() => void logout()} />
-    </View>
+      <BottomNavBar />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
-    padding: 24,
-    gap: 20,
     backgroundColor: '#f8fafc',
-    justifyContent: 'center',
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#0f172a',
+  content: {
+    flex: 1,
+    paddingHorizontal: 24,
+    paddingTop: 24,
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#64748b',
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-  },
-  label: {
-    fontSize: 12,
-    color: '#64748b',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  value: {
-    fontSize: 16,
-    color: '#0f172a',
-    marginBottom: 8,
+  cardsRow: {
+    flexDirection: 'row',
+    gap: 12,
   },
 });
