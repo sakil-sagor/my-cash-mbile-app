@@ -5,6 +5,9 @@ export type AuthStackParamList = {
 
 export type AppStackParamList = {
   Home: undefined;
+  Categories: undefined;
+  AddTransaction: undefined;
+  History: undefined;
 };
 
 export type RootStackParamList = {

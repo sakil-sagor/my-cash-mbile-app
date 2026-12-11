@@ -26,10 +26,20 @@ const ACTIVE_COLOR = '#2563eb';
 const INACTIVE_COLOR = '#94a3b8';
 
 interface BottomNavBarProps {
+  activeTab?: 'home' | 'history';
   onMenuPress: () => void;
+  onAddPress: () => void;
+  onHistoryPress: () => void;
+  onHomePress?: () => void;
 }
 
-export function BottomNavBar({ onMenuPress }: BottomNavBarProps) {
+export function BottomNavBar({
+  activeTab = 'home',
+  onMenuPress,
+  onAddPress,
+  onHistoryPress,
+  onHomePress,
+}: BottomNavBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -41,6 +51,7 @@ export function BottomNavBar({ onMenuPress }: BottomNavBarProps) {
               key={item.id}
               accessibilityRole="button"
               accessibilityLabel={item.label}
+              onPress={onAddPress}
               style={styles.centerSlot}
             >
               <View style={styles.addButton}>
@@ -51,9 +62,19 @@ export function BottomNavBar({ onMenuPress }: BottomNavBarProps) {
           );
         }
 
-        const isActive = item.id === 'home';
+        const isActive =
+          (item.id === 'home' && activeTab === 'home') ||
+          (item.id === 'history' && activeTab === 'history');
         const color = isActive ? ACTIVE_COLOR : INACTIVE_COLOR;
-        const onPress = item.id === 'menu' ? onMenuPress : undefined;
+
+        let onPress: (() => void) | undefined;
+        if (item.id === 'menu') {
+          onPress = onMenuPress;
+        } else if (item.id === 'history') {
+          onPress = onHistoryPress;
+        } else if (item.id === 'home') {
+          onPress = onHomePress;
+        }
 
         return (
           <Pressable

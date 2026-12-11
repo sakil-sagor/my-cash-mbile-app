@@ -1,0 +1,84 @@
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Button } from '@/components/ui/Button';
+import type { CategoryDto } from '@/types/api.types';
+
+interface DeleteCategoryDialogProps {
+  visible: boolean;
+  category: CategoryDto | null;
+  loading?: boolean;
+  errorMessage?: string | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+export function DeleteCategoryDialog({
+  visible,
+  category,
+  loading = false,
+  errorMessage,
+  onCancel,
+  onConfirm,
+}: DeleteCategoryDialogProps) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <View style={styles.overlay}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
+        <View style={styles.dialog}>
+          <Text style={styles.title}>Delete category?</Text>
+          <Text style={styles.message}>
+            Are you sure you want to delete “{category?.name}”? This cannot be undone.
+          </Text>
+          {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
+          <View style={styles.actions}>
+            <View style={styles.actionFlex}>
+              <Button title="Cancel" variant="secondary" onPress={onCancel} />
+            </View>
+            <View style={styles.actionFlex}>
+              <Button title="Delete" loading={loading} onPress={onConfirm} />
+            </View>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  dialog: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    gap: 12,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  message: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#64748b',
+  },
+  error: {
+    fontSize: 13,
+    color: '#ef4444',
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  actionFlex: {
+    flex: 1,
+  },
+});

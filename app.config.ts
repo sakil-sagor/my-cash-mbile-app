@@ -71,6 +71,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-secure-store',
     'expo-web-browser',
     'expo-status-bar',
+    '@react-native-community/datetimepicker',
   ],
 
   extra: {

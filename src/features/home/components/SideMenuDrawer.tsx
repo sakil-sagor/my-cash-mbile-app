@@ -10,7 +10,10 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppStackParamList } from '@/navigation/types';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -36,9 +39,18 @@ interface SideMenuDrawerProps {
 
 export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
   const insets = useSafeAreaInsets();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const [mounted, setMounted] = useState(visible);
   const slideX = useRef(new Animated.Value(PANEL_WIDTH)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
+
+  function handleItemPress(itemId: string) {
+    onClose();
+    if (itemId === 'category') {
+      navigation.navigate('Categories');
+    }
+  }
 
   useEffect(() => {
     if (visible) {
@@ -124,7 +136,7 @@ export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
                 key={item.id}
                 accessibilityRole="button"
                 accessibilityLabel={item.label}
-                onPress={onClose}
+                onPress={() => handleItemPress(item.id)}
                 style={({ pressed }) => [
                   styles.menuRow,
                   pressed ? styles.menuRowPressed : null,
@@ -151,7 +163,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(15, 23, 42, 0.4)',
   },
   panel: {
