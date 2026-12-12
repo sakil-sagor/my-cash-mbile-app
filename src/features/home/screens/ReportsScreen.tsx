@@ -246,6 +246,7 @@ export function ReportsScreen() {
         onMenuPress={openMenu}
         onAddPress={() => navigation.navigate('AddTransaction')}
         onReportsPress={() => undefined}
+        onCategoriesPress={() => navigation.navigate('Categories')}
         onHomePress={() => navigation.navigate('Home')}
       />
       <SideMenuDrawer visible={menuOpen} onClose={() => setMenuOpen(false)} />

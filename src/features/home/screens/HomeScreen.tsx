@@ -181,6 +181,7 @@ export function HomeScreen() {
         onMenuPress={openMenu}
         onAddPress={() => navigation.navigate('AddTransaction')}
         onReportsPress={() => navigation.navigate('Reports')}
+        onCategoriesPress={() => navigation.navigate('Categories')}
       />
       <SideMenuDrawer visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </SafeAreaView>

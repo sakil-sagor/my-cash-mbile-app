@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
-type NavItemId = 'home' | 'reports' | 'add' | 'loans' | 'menu';
+type NavItemId = 'home' | 'reports' | 'add' | 'category' | 'menu';
 
 interface NavItem {
   id: NavItemId;
@@ -18,7 +18,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'reports', label: 'Reports', icon: 'bar-chart-2' },
   { id: 'add', label: 'Add', icon: 'plus', isCenter: true },
-  { id: 'loans', label: 'Loans', icon: 'credit-card' },
+  { id: 'category', label: 'Category', icon: 'tag' },
   { id: 'menu', label: 'Menu', icon: 'menu' },
 ];
 
@@ -30,6 +30,7 @@ interface BottomNavBarProps {
   onMenuPress: () => void;
   onAddPress: () => void;
   onReportsPress: () => void;
+  onCategoriesPress: () => void;
   onHomePress?: () => void;
 }
 
@@ -38,6 +39,7 @@ export function BottomNavBar({
   onMenuPress,
   onAddPress,
   onReportsPress,
+  onCategoriesPress,
   onHomePress,
 }: BottomNavBarProps) {
   const insets = useSafeAreaInsets();
@@ -72,6 +74,8 @@ export function BottomNavBar({
           onPress = onMenuPress;
         } else if (item.id === 'reports') {
           onPress = onReportsPress;
+        } else if (item.id === 'category') {
+          onPress = onCategoriesPress;
         } else if (item.id === 'home') {
           onPress = onHomePress;
         }
