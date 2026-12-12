@@ -1,28 +1,28 @@
+import { Button } from '@/components/ui/Button';
+import type { CategoryDto, CategoryType } from '@/types/api.types';
+import { parseApiError } from '@/utils/error.util';
 import { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
+    ActivityIndicator,
+    FlatList,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '@/components/ui/Button';
-import { parseApiError } from '@/utils/error.util';
-import type { CategoryDto, CategoryType } from '@/types/api.types';
 import { CategoryFormModal } from '../components/CategoryFormModal';
 import { CategoryListItem } from '../components/CategoryListItem';
 import { DeleteCategoryDialog } from '../components/DeleteCategoryDialog';
 import {
-  useCategories,
-  useCreateCategory,
-  useDeleteCategory,
-  useUpdateCategory,
+    useCategories,
+    useCreateCategory,
+    useDeleteCategory,
+    useUpdateCategory,
 } from '../hooks/useCategories';
 import type {
-  CreateCategoryFormValues,
-  EditCategoryFormValues,
+    CreateCategoryFormValues,
+    EditCategoryFormValues,
 } from '../types/category.schemas';
 
 const TABS: { key: CategoryType; label: string }[] = [

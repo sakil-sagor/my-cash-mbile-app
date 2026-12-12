@@ -1,8 +1,8 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CategoriesScreen } from '@/features/category/screens/CategoriesScreen';
 import { HomeScreen } from '@/features/home/screens/HomeScreen';
 import { ReportsScreen } from '@/features/home/screens/ReportsScreen';
 import { AddTransactionScreen } from '@/features/transaction/screens/AddTransactionScreen';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { AppStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();

@@ -1,15 +1,3 @@
-import { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomNavBar } from '@/features/home/components/BottomNavBar';
 import { SideMenuDrawer } from '@/features/home/components/SideMenuDrawer';
 import { SummaryCard } from '@/features/home/components/SummaryCard';
@@ -21,6 +9,18 @@ import {
 import type { AppStackParamList } from '@/navigation/types';
 import { getLocalMonthEnd, getLocalMonthStart } from '@/utils/date.util';
 import { formatEuroAmount } from '@/utils/money.util';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Navigation = NativeStackNavigationProp<AppStackParamList>;
 
