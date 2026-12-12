@@ -22,8 +22,7 @@ export function GoogleSignInButton() {
     return null;
   }
 
-  const errorMessage =
-    localError ?? (isError && error ? parseApiError(error) : undefined);
+  const errorMessage = localError ?? (isError ? parseApiError(error) : undefined);
 
   return (
     <View style={styles.container}>

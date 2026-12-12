@@ -16,7 +16,16 @@ interface AuthState {
   isAuthenticated: boolean | null;
   isHydrating: boolean;
   hydrate: () => Promise<void>;
-  setSession: (user: AuthUser, accessToken: string, refreshToken: string) => Promise<void>;
+  setSession: (
+    user: {
+      id: string;
+      email: string;
+      name: string | null;
+      createdAt?: string | null;
+    },
+    accessToken: string,
+    refreshToken: string,
+  ) => Promise<void>;
   fetchProfile: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -57,7 +66,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   setSession: async (user, accessToken, refreshToken) => {
     await setTokens({ accessToken, refreshToken });
-    set({ user, isAuthenticated: true });
+    set({
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        createdAt: user.createdAt ?? null,
+      },
+      isAuthenticated: true,
+    });
   },
 
   fetchProfile: async () => {
@@ -76,6 +93,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         id: profile.id,
         email: profile.email,
         name: profile.name,
+        createdAt: profile.createdAt,
       },
       isAuthenticated: true,
     });

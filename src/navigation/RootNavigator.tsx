@@ -4,16 +4,19 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AuthNavigator } from './AuthNavigator';
 import { AppNavigator } from './AppNavigator';
 import { useAuth } from '@/hooks/useAuth';
+import { usePreferencesStore } from '@/store/preferences.store';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
   const { isAuthenticated, isHydrating, hydrate } = useAuth();
+  const hydratePreferences = usePreferencesStore((state) => state.hydrate);
 
   useEffect(() => {
     void hydrate();
-  }, [hydrate]);
+    void hydratePreferences();
+  }, [hydrate, hydratePreferences]);
 
   if (isHydrating || isAuthenticated === null) {
     return (
