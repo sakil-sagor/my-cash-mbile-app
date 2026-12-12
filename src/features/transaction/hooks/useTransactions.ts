@@ -1,4 +1,5 @@
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -21,6 +22,8 @@ export const transactionKeys = {
   all: ['transactions'] as const,
   list: (params?: ListTransactionsParams) =>
     ['transactions', 'list', params ?? {}] as const,
+  infinite: (params?: Omit<ListTransactionsParams, 'page'>) =>
+    ['transactions', 'infinite', params ?? {}] as const,
   summary: (params: TransactionSummaryParams) =>
     ['transactions', 'summary', params] as const,
   detail: (id: string) => ['transactions', 'detail', id] as const,
@@ -30,6 +33,30 @@ export function useTransactions(params?: ListTransactionsParams) {
   return useQuery({
     queryKey: transactionKeys.list(params),
     queryFn: () => listTransactionsApi(params),
+  });
+}
+
+export function useInfiniteTransactions(
+  params?: Omit<ListTransactionsParams, 'page'>,
+) {
+  const limit = params?.limit ?? 20;
+
+  return useInfiniteQuery({
+    queryKey: transactionKeys.infinite(params),
+    queryFn: ({ pageParam }) =>
+      listTransactionsApi({
+        ...params,
+        page: pageParam,
+        limit,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const loaded = lastPage.page * lastPage.limit;
+      if (loaded >= lastPage.total) {
+        return undefined;
+      }
+      return lastPage.page + 1;
+    },
   });
 }
 

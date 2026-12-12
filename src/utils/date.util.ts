@@ -19,6 +19,36 @@ export function getLocalMonthEnd(reference = new Date()): string {
   return date.toISOString();
 }
 
+/** Local day start (00:00:00.000) as ISO string. */
+export function getLocalDayStart(reference = new Date()): string {
+  const date = new Date(reference);
+  date.setHours(0, 0, 0, 0);
+  return date.toISOString();
+}
+
+/** Local day end (23:59:59.999) as ISO string. */
+export function getLocalDayEnd(reference = new Date()): string {
+  const date = new Date(reference);
+  date.setHours(23, 59, 59, 999);
+  return date.toISOString();
+}
+
+/** Shift a date by N calendar months, preserving day-of-month when possible. */
+export function shiftLocalMonth(reference: Date, deltaMonths: number): Date {
+  return new Date(
+    reference.getFullYear(),
+    reference.getMonth() + deltaMonths,
+    1,
+  );
+}
+
+export function formatMonthYear(reference: Date): string {
+  return reference.toLocaleDateString(undefined, {
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
 export function formatDisplayDate(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) {

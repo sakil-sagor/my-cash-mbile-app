@@ -125,11 +125,17 @@ export interface TransactionSummaryDto {
   monthlySavingsCents: number;
   borrowCents: number;
   lentCents: number;
+  totalBalanceCents: number;
+  incomeCount: number;
+  expenseCount: number;
+  borrowCount: number;
+  lentCount: number;
   totalIncome: string;
   totalExpense: string;
   monthlySavings: string;
   borrow: string;
   lent: string;
+  totalBalance: string;
   startDate: string;
   endDate: string;
 }
