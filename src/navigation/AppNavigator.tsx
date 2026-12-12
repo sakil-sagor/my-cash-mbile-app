@@ -79,7 +79,7 @@ export function AppNavigator() {
   }, []);
 
   const handleMenuNavigate = useCallback(
-    (route: keyof Pick<AppTabParamList, 'Profile' | 'Reports'>) => {
+    (route: keyof Pick<AppTabParamList, 'Profile'>) => {
       tabNavigationRef.current?.navigate(route);
     },
     [],
