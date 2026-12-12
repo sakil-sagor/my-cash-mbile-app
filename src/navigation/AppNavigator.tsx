@@ -5,6 +5,7 @@ import {
 import { SideMenuDrawer } from '@/features/home/components/SideMenuDrawer';
 import { CategoriesScreen } from '@/features/category/screens/CategoriesScreen';
 import { HomeScreen } from '@/features/home/screens/HomeScreen';
+import { ProfileScreen } from '@/features/home/screens/ProfileScreen';
 import { ReportsScreen } from '@/features/home/screens/ReportsScreen';
 import { AddTransactionScreen } from '@/features/transaction/screens/AddTransactionScreen';
 import {
@@ -34,6 +35,7 @@ function routeToActiveTab(
       return 'category';
     case 'AddTransaction':
       return 'add';
+    case 'Profile':
     case 'Home':
     default:
       return 'home';
@@ -102,6 +104,14 @@ export function AppNavigator() {
           options={{
             ...stackHeaderOptions,
             title: 'Categories',
+          }}
+        />
+        <Tab.Screen
+          name="Profile"
+          component={ProfileScreen}
+          options={{
+            ...stackHeaderOptions,
+            title: 'Profile',
           }}
         />
       </Tab.Navigator>

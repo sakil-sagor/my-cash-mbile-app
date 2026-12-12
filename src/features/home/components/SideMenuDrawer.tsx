@@ -27,8 +27,8 @@ interface MenuItem {
 }
 
 const MENU_ITEMS: MenuItem[] = [
-  { id: 'currency', label: 'Currency', icon: 'dollar-sign' },
   { id: 'profile', label: 'Profile', icon: 'user' },
+  { id: 'currency', label: 'Currency', icon: 'dollar-sign' },
   { id: 'reports', label: 'Reports', icon: 'bar-chart-2' },
 ];
 
@@ -60,7 +60,9 @@ export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
     }
 
     onClose();
-    if (itemId === 'reports') {
+    if (itemId === 'profile') {
+      navigation.navigate('Profile');
+    } else if (itemId === 'reports') {
       navigation.navigate('Reports');
     }
   }

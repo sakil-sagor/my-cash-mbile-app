@@ -1,0 +1,220 @@
+import { useCallback, useState } from 'react';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/hooks/useAuth';
+import { formatDisplayDate } from '@/utils/date.util';
+import { parseApiError } from '@/utils/error.util';
+
+function getInitials(name: string | null, email: string): string {
+  const source = name?.trim() || email.trim();
+  if (!source) {
+    return '?';
+  }
+
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0]![0] ?? ''}${parts[1]![0] ?? ''}`.toUpperCase();
+  }
+
+  return source.slice(0, 2).toUpperCase();
+}
+
+interface DetailRowProps {
+  label: string;
+  value: string;
+}
+
+function DetailRow({ label, value }: DetailRowProps) {
+  return (
+    <View style={styles.detailRow}>
+      <Text style={styles.detailLabel}>{label}</Text>
+      <Text style={styles.detailValue} selectable>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+export function ProfileScreen() {
+  const { user, fetchProfile, logout } = useAuth();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const loadProfile = useCallback(async () => {
+    try {
+      setErrorMessage(null);
+      await fetchProfile();
+    } catch (error) {
+      setErrorMessage(parseApiError(error));
+    }
+  }, [fetchProfile]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadProfile();
+    }, [loadProfile]),
+  );
+
+  const onRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await loadProfile();
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [loadProfile]);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    try {
+      await logout();
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  if (!user) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['bottom']}>
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" color="#2563eb" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const displayName = user.name?.trim() || 'No name set';
+  const memberSince = user.createdAt
+    ? formatDisplayDate(user.createdAt)
+    : '—';
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+        }
+      >
+        <View style={styles.hero}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {getInitials(user.name, user.email)}
+            </Text>
+          </View>
+          <Text style={styles.name}>{displayName}</Text>
+          <Text style={styles.email}>{user.email}</Text>
+        </View>
+
+        {errorMessage ? (
+          <Text style={styles.error}>{errorMessage}</Text>
+        ) : null}
+
+        <View style={styles.card}>
+          <DetailRow label="Name" value={displayName} />
+          <View style={styles.divider} />
+          <DetailRow label="Email" value={user.email} />
+          <View style={styles.divider} />
+          <DetailRow label="User ID" value={user.id} />
+          <View style={styles.divider} />
+          <DetailRow label="Member since" value={memberSince} />
+        </View>
+
+        <Button
+          title="Sign out"
+          variant="secondary"
+          loading={isSigningOut}
+          onPress={() => {
+            void handleSignOut();
+          }}
+        />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: '#f8fafc',
+  },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  content: {
+    padding: 20,
+    gap: 20,
+    paddingBottom: 32,
+  },
+  hero: {
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 12,
+  },
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#2563eb',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  avatarText: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#fff',
+  },
+  name: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  email: {
+    fontSize: 15,
+    color: '#64748b',
+  },
+  error: {
+    fontSize: 14,
+    color: '#e11d48',
+    textAlign: 'center',
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+  },
+  detailRow: {
+    paddingVertical: 14,
+    gap: 4,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: '#e2e8f0',
+  },
+  detailLabel: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#64748b',
+  },
+  detailValue: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#0f172a',
+  },
+});
