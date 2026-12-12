@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import type { CategoryDto, TransactionType } from '@/types/api.types';
 import { formatDisplayDate, toDateOnlyIso } from '@/utils/date.util';
+import { useFormatMoney } from '@/utils/money.util';
 import {
   CATEGORY_ICON_OPTIONS,
   type CategoryIconName,
@@ -56,6 +57,7 @@ export function TransactionForm({
   onCancel,
   onManageCategories,
 }: TransactionFormProps) {
+  const { currency } = useFormatMoney();
   const typeOption = getTransactionTypeOption(type);
   const requiresPerson = type === 'BORROW' || type === 'LENT';
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -145,7 +147,7 @@ export function TransactionForm({
         name="amount"
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
-            label="Amount (€)"
+            label={`Amount (${currency.symbol})`}
             placeholder="0.00"
             value={value}
             onChangeText={onChange}

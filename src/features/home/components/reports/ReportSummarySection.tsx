@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { SummaryCard } from '@/features/home/components/SummaryCard';
 import type { TransactionSummaryDto } from '@/types/api.types';
-import { formatCentsAsEuro, formatEuroAmount } from '@/utils/money.util';
+import { useFormatMoney } from '@/utils/money.util';
 import { LoanSummaryCard } from './LoanSummaryCard';
 
 interface ReportSummarySectionProps {
@@ -9,6 +9,7 @@ interface ReportSummarySectionProps {
 }
 
 export function ReportSummarySection({ summary }: ReportSummarySectionProps) {
+  const { formatAmount, formatCents } = useFormatMoney();
   const loanNetCents = summary.borrowCents - summary.lentCents;
 
   return (
@@ -16,7 +17,7 @@ export function ReportSummarySection({ summary }: ReportSummarySectionProps) {
       <View style={styles.row}>
         <SummaryCard
           title="Total Income"
-          amount={formatEuroAmount(summary.totalIncome)}
+          amount={formatAmount(summary.totalIncome)}
           subtitle="Selected period"
           icon="trending-up"
           backgroundColor="#ecfdf5"
@@ -24,7 +25,7 @@ export function ReportSummarySection({ summary }: ReportSummarySectionProps) {
         />
         <SummaryCard
           title="Total Expense"
-          amount={formatEuroAmount(summary.totalExpense)}
+          amount={formatAmount(summary.totalExpense)}
           subtitle="Selected period"
           icon="trending-down"
           backgroundColor="#fff1f2"
@@ -33,13 +34,13 @@ export function ReportSummarySection({ summary }: ReportSummarySectionProps) {
       </View>
       <View style={styles.row}>
         <LoanSummaryCard
-          borrowedAmount={formatEuroAmount(summary.borrow)}
-          lentAmount={formatEuroAmount(summary.lent)}
-          netAmount={formatCentsAsEuro(loanNetCents)}
+          borrowedAmount={formatAmount(summary.borrow)}
+          lentAmount={formatAmount(summary.lent)}
+          netAmount={formatCents(loanNetCents)}
         />
         <SummaryCard
           title="Total Balance"
-          amount={formatEuroAmount(summary.totalBalance)}
+          amount={formatAmount(summary.totalBalance)}
           subtitle="Income + Borrowed − Expense − Lent"
           icon="activity"
           backgroundColor="#eff6ff"

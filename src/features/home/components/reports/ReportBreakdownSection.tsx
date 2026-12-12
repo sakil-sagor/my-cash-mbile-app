@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { getTransactionTypeOption } from '@/features/transaction/constants/transaction-types';
 import type { TransactionSummaryDto, TransactionType } from '@/types/api.types';
-import { formatEuroAmount } from '@/utils/money.util';
+import { useFormatMoney } from '@/utils/money.util';
 
 interface BreakdownItem {
   type: TransactionType;
@@ -17,6 +17,8 @@ interface ReportBreakdownSectionProps {
 export function ReportBreakdownSection({
   summary,
 }: ReportBreakdownSectionProps) {
+  const { formatAmount } = useFormatMoney();
+
   const items: BreakdownItem[] = [
     {
       type: 'INCOME',
@@ -77,7 +79,7 @@ export function ReportBreakdownSection({
                 <Text style={styles.count}>{countLabel}</Text>
               </View>
               <Text style={[styles.amount, { color: option.iconColor }]}>
-                {formatEuroAmount(item.amount)}
+                {formatAmount(item.amount)}
               </Text>
             </View>
           );

@@ -4,6 +4,7 @@ import {
   Dimensions,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -13,7 +14,9 @@ import type { ComponentProps } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CURRENCIES, getCurrency } from '@/constants/currencies';
 import type { AppTabParamList } from '@/navigation/types';
+import { usePreferencesStore } from '@/store/preferences.store';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -24,7 +27,7 @@ interface MenuItem {
 }
 
 const MENU_ITEMS: MenuItem[] = [
-  { id: 'category', label: 'Category', icon: 'tag' },
+  { id: 'currency', label: 'Currency', icon: 'dollar-sign' },
   { id: 'profile', label: 'Profile', icon: 'user' },
   { id: 'reports', label: 'Reports', icon: 'bar-chart-2' },
 ];
@@ -41,51 +44,52 @@ export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
   const insets = useSafeAreaInsets();
   const navigation =
     useNavigation<BottomTabNavigationProp<AppTabParamList>>();
+  const currencyCode = usePreferencesStore((state) => state.currencyCode);
+  const setCurrency = usePreferencesStore((state) => state.setCurrency);
   const [mounted, setMounted] = useState(visible);
+  const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
   const slideX = useRef(new Animated.Value(PANEL_WIDTH)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
 
+  const selectedCurrency = getCurrency(currencyCode);
+
   function handleItemPress(itemId: string) {
+    if (itemId === 'currency') {
+      setCurrencySheetOpen(true);
+      return;
+    }
+
     onClose();
-    if (itemId === 'category') {
-      navigation.navigate('Categories');
-    } else if (itemId === 'reports') {
+    if (itemId === 'reports') {
       navigation.navigate('Reports');
     }
+  }
+
+  function handleSelectCurrency(code: string) {
+    void setCurrency(code);
+    setCurrencySheetOpen(false);
+    onClose();
   }
 
   useEffect(() => {
     if (visible) {
       setMounted(true);
-      Animated.parallel([
-        Animated.timing(slideX, {
-          toValue: 0,
-          duration: ANIMATION_MS,
-          useNativeDriver: true,
-        }),
-        Animated.timing(backdropOpacity, {
-          toValue: 1,
-          duration: ANIMATION_MS,
-          useNativeDriver: true,
-        }),
-      ]).start();
-      return;
     }
-
     Animated.parallel([
       Animated.timing(slideX, {
-        toValue: PANEL_WIDTH,
+        toValue: visible ? 0 : PANEL_WIDTH,
         duration: ANIMATION_MS,
         useNativeDriver: true,
       }),
       Animated.timing(backdropOpacity, {
-        toValue: 0,
+        toValue: visible ? 1 : 0,
         duration: ANIMATION_MS,
         useNativeDriver: true,
       }),
     ]).start(({ finished }) => {
-      if (finished) {
+      if (finished && !visible) {
         setMounted(false);
+        setCurrencySheetOpen(false);
       }
     });
   }, [visible, slideX, backdropOpacity]);
@@ -137,7 +141,11 @@ export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
               <Pressable
                 key={item.id}
                 accessibilityRole="button"
-                accessibilityLabel={item.label}
+                accessibilityLabel={
+                  item.id === 'currency'
+                    ? `Currency, ${selectedCurrency.code}`
+                    : item.label
+                }
                 onPress={() => handleItemPress(item.id)}
                 style={({ pressed }) => [
                   styles.menuRow,
@@ -148,12 +156,59 @@ export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
                   <Feather name={item.icon} size={18} color="#2563eb" />
                 </View>
                 <Text style={styles.menuLabel}>{item.label}</Text>
+                {item.id === 'currency' ? (
+                  <Text style={styles.menuValue}>{selectedCurrency.code}</Text>
+                ) : null}
                 <Feather name="chevron-right" size={18} color="#cbd5e1" />
               </Pressable>
             ))}
           </View>
         </Animated.View>
       </View>
+
+      <Modal
+        visible={currencySheetOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCurrencySheetOpen(false)}
+      >
+        <Pressable
+          style={styles.sheetBackdrop}
+          onPress={() => setCurrencySheetOpen(false)}
+        >
+          <Pressable
+            style={[
+              styles.sheet,
+              { paddingBottom: Math.max(insets.bottom, 16) },
+            ]}
+            onPress={(event) => event.stopPropagation()}
+          >
+            <Text style={styles.sheetTitle}>Select currency</Text>
+            <ScrollView style={styles.sheetList}>
+              {CURRENCIES.map((currency) => (
+                <Pressable
+                  key={currency.code}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${currency.name}, ${currency.code}`}
+                  style={styles.sheetItem}
+                  onPress={() => handleSelectCurrency(currency.code)}
+                >
+                  <View style={styles.sheetSymbolWrap}>
+                    <Text style={styles.sheetSymbol}>{currency.symbol}</Text>
+                  </View>
+                  <View style={styles.sheetMeta}>
+                    <Text style={styles.sheetItemText}>{currency.name}</Text>
+                    <Text style={styles.sheetItemCode}>{currency.code}</Text>
+                  </View>
+                  {currencyCode === currency.code ? (
+                    <Feather name="check" size={18} color="#2563eb" />
+                  ) : null}
+                </Pressable>
+              ))}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </Modal>
   );
 }
@@ -226,5 +281,66 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     color: '#0f172a',
+  },
+  menuValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#64748b',
+  },
+  sheetBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  },
+  sheet: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingTop: 16,
+    paddingHorizontal: 20,
+    maxHeight: '70%',
+  },
+  sheetTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#0f172a',
+    marginBottom: 8,
+  },
+  sheetList: {
+    marginBottom: 8,
+  },
+  sheetItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#e2e8f0',
+  },
+  sheetSymbolWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#eff6ff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sheetSymbol: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#2563eb',
+  },
+  sheetMeta: {
+    flex: 1,
+    gap: 2,
+  },
+  sheetItemText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#0f172a',
+  },
+  sheetItemCode: {
+    fontSize: 13,
+    color: '#64748b',
   },
 });

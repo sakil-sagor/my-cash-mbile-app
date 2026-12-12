@@ -5,7 +5,7 @@ import {
   useTransactionSummary,
 } from '@/features/transaction/hooks/useTransactions';
 import { getLocalMonthEnd, getLocalMonthStart } from '@/utils/date.util';
-import { formatEuroAmount } from '@/utils/money.util';
+import { useFormatMoney } from '@/utils/money.util';
 import { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
@@ -18,6 +18,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function HomeScreen() {
+  const { formatAmount, zeroAmount } = useFormatMoney();
+
   const monthParams = useMemo(
     () => ({
       startDate: getLocalMonthStart(),
@@ -53,11 +55,11 @@ export function HomeScreen() {
   } = useTransactions(listParams);
 
   const incomeAmount = summary
-    ? formatEuroAmount(summary.totalIncome)
-    : '€0.00';
+    ? formatAmount(summary.totalIncome)
+    : zeroAmount;
   const expenseAmount = summary
-    ? formatEuroAmount(summary.totalExpense)
-    : '€0.00';
+    ? formatAmount(summary.totalExpense)
+    : zeroAmount;
 
   const items = transactionsData?.items ?? [];
   const isRefreshing =

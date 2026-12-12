@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { TransactionDto } from '@/types/api.types';
 import { formatDisplayDate } from '@/utils/date.util';
-import { formatEuroAmount } from '@/utils/money.util';
+import { useFormatMoney } from '@/utils/money.util';
 import { getTransactionTypeOption } from '../constants/transaction-types';
 
 interface TransactionListItemProps {
@@ -24,6 +24,7 @@ function getTransactionTitle(transaction: TransactionDto): string {
 }
 
 export function TransactionListItem({ transaction }: TransactionListItemProps) {
+  const { formatAmount } = useFormatMoney();
   const typeOption = getTransactionTypeOption(transaction.type);
   const isOutflow =
     transaction.type === 'EXPENSE' || transaction.type === 'LENT';
@@ -70,7 +71,7 @@ export function TransactionListItem({ transaction }: TransactionListItemProps) {
         ]}
       >
         {isOutflow ? '-' : '+'}
-        {formatEuroAmount(transaction.amount)}
+        {formatAmount(transaction.amount)}
       </Text>
     </View>
   );
