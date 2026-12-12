@@ -11,8 +11,6 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CURRENCIES, getCurrency } from '@/constants/currencies';
 import type { AppTabParamList } from '@/navigation/types';
@@ -35,15 +33,20 @@ const MENU_ITEMS: MenuItem[] = [
 const PANEL_WIDTH = Math.min(Dimensions.get('window').width * 0.78, 320);
 const ANIMATION_MS = 220;
 
+type SideMenuRoute = keyof Pick<AppTabParamList, 'Profile' | 'Reports'>;
+
 interface SideMenuDrawerProps {
   visible: boolean;
   onClose: () => void;
+  onNavigate: (route: SideMenuRoute) => void;
 }
 
-export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
+export function SideMenuDrawer({
+  visible,
+  onClose,
+  onNavigate,
+}: SideMenuDrawerProps) {
   const insets = useSafeAreaInsets();
-  const navigation =
-    useNavigation<BottomTabNavigationProp<AppTabParamList>>();
   const currencyCode = usePreferencesStore((state) => state.currencyCode);
   const setCurrency = usePreferencesStore((state) => state.setCurrency);
   const [mounted, setMounted] = useState(visible);
@@ -61,9 +64,9 @@ export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
 
     onClose();
     if (itemId === 'profile') {
-      navigation.navigate('Profile');
+      onNavigate('Profile');
     } else if (itemId === 'reports') {
-      navigation.navigate('Reports');
+      onNavigate('Reports');
     }
   }
 

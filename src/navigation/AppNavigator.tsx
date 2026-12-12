@@ -11,8 +11,9 @@ import { AddTransactionScreen } from '@/features/transaction/screens/AddTransact
 import {
   createBottomTabNavigator,
   type BottomTabBarProps,
+  type BottomTabNavigationProp,
 } from '@react-navigation/bottom-tabs';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { AppTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
@@ -66,6 +67,8 @@ function AppTabBar({ state, navigation, onMenuPress }: AppTabBarProps) {
 
 export function AppNavigator() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const tabNavigationRef =
+    useRef<BottomTabNavigationProp<AppTabParamList> | null>(null);
 
   const openMenu = useCallback(() => {
     setMenuOpen(true);
@@ -75,11 +78,21 @@ export function AppNavigator() {
     setMenuOpen(false);
   }, []);
 
+  const handleMenuNavigate = useCallback(
+    (route: keyof Pick<AppTabParamList, 'Profile' | 'Reports'>) => {
+      tabNavigationRef.current?.navigate(route);
+    },
+    [],
+  );
+
   return (
     <>
       <Tab.Navigator
         screenOptions={{ headerShown: false }}
-        tabBar={(props) => <AppTabBar {...props} onMenuPress={openMenu} />}
+        tabBar={(props) => {
+          tabNavigationRef.current = props.navigation;
+          return <AppTabBar {...props} onMenuPress={openMenu} />;
+        }}
       >
         <Tab.Screen name="Home" component={HomeScreen} />
         <Tab.Screen
@@ -115,7 +128,11 @@ export function AppNavigator() {
           }}
         />
       </Tab.Navigator>
-      <SideMenuDrawer visible={menuOpen} onClose={closeMenu} />
+      <SideMenuDrawer
+        visible={menuOpen}
+        onClose={closeMenu}
+        onNavigate={handleMenuNavigate}
+      />
     </>
   );
 }
