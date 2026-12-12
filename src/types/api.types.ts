@@ -36,6 +36,7 @@ export interface UserProfileDto {
   id: string;
   email: string;
   name: string | null;
+  hasPassword: boolean;
   createdAt: string;
 }
 

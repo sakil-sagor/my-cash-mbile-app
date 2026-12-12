@@ -9,6 +9,7 @@ export type AppTabParamList = {
   AddTransaction: undefined;
   Categories: undefined;
   Profile: undefined;
+  Settings: undefined;
 };
 
 export type RootStackParamList = {

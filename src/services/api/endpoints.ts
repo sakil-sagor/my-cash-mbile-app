@@ -4,9 +4,11 @@ export const endpoints = {
     login: '/api/v1/auth/login',
     refresh: '/api/v1/auth/refresh',
     google: '/api/v1/auth/google',
+    changePassword: '/api/v1/auth/change-password',
   },
   users: {
     me: '/api/v1/users/me',
+    updateMe: '/api/v1/users/me',
   },
   categories: {
     list: '/api/v1/categories',

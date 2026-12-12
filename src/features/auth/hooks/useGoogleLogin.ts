@@ -46,7 +46,11 @@ export function useGoogleLogin() {
   const mutation = useMutation({
     mutationFn: (idToken: string) => googleLoginApi(idToken),
     onSuccess: async (data) => {
-      await setSession(data.user, data.accessToken, data.refreshToken);
+      await setSession(
+        { ...data.user, hasPassword: false },
+        data.accessToken,
+        data.refreshToken,
+      );
     },
   });
 

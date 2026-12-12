@@ -34,13 +34,14 @@ interface MenuItem {
 
 const MENU_ITEMS: MenuItem[] = [
   { id: 'profile', label: 'Profile', icon: 'user' },
+  { id: 'settings', label: 'Settings', icon: 'settings' },
   { id: 'currency', label: 'Currency', icon: 'dollar-sign' },
 ];
 
 const PANEL_WIDTH = Math.min(Dimensions.get('window').width * 0.78, 320);
 const ANIMATION_MS = 220;
 
-type SideMenuRoute = keyof Pick<AppTabParamList, 'Profile'>;
+type SideMenuRoute = keyof Pick<AppTabParamList, 'Profile' | 'Settings'>;
 
 interface SideMenuDrawerProps {
   visible: boolean;
@@ -72,6 +73,10 @@ export function SideMenuDrawer({
     onClose();
     if (itemId === 'profile') {
       onNavigate('Profile');
+      return;
+    }
+    if (itemId === 'settings') {
+      onNavigate('Settings');
     }
   }
 
