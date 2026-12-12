@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button';
+import { colors } from '@/constants/theme';
 import type { CategoryDto, CategoryType } from '@/types/api.types';
 import { parseApiError } from '@/utils/error.util';
 import { useMemo, useState } from 'react';
@@ -155,7 +156,7 @@ export function CategoriesScreen() {
 
       {isLoading ? (
         <View style={styles.center}>
-          <ActivityIndicator color="#2563eb" size="large" />
+          <ActivityIndicator color={colors.accent} size="large" />
           <Text style={styles.stateText}>Loading categories…</Text>
         </View>
       ) : isError ? (
@@ -223,7 +224,7 @@ export function CategoriesScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   header: {
     paddingHorizontal: 20,
@@ -237,11 +238,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
   subtitle: {
     fontSize: 14,
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   tabs: {
     flexDirection: 'row',
@@ -254,34 +255,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
   },
   tabActive: {
-    backgroundColor: '#eff6ff',
-    borderColor: '#2563eb',
+    backgroundColor: colors.accentSoft,
+    borderColor: colors.accent,
   },
   tabText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   tabTextActive: {
-    color: '#2563eb',
+    color: colors.accent,
   },
   successBanner: {
     marginHorizontal: 20,
     marginBottom: 8,
-    backgroundColor: '#ecfdf5',
+    backgroundColor: colors.incomeSoft,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#a7f3d0',
+    borderColor: '#A8DFC4',
   },
   successText: {
-    color: '#047857',
+    color: colors.income,
     fontSize: 13,
     fontWeight: '500',
     textAlign: 'center',
@@ -305,12 +306,12 @@ const styles = StyleSheet.create({
   },
   stateText: {
     fontSize: 14,
-    color: '#64748b',
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   errorText: {
     fontSize: 14,
-    color: '#ef4444',
+    color: colors.error,
     textAlign: 'center',
   },
 });

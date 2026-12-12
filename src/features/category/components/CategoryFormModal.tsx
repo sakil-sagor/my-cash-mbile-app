@@ -13,6 +13,7 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { colors } from '@/constants/theme';
 import type { CategoryDto, CategoryType } from '@/types/api.types';
 import {
   createCategorySchema,
@@ -115,7 +116,7 @@ export function CategoryFormModal({
               <Feather
                 name={icon}
                 size={18}
-                color={selected ? '#2563eb' : '#64748b'}
+                color={selected ? colors.accent : colors.textSecondary}
               />
             </Pressable>
           );
@@ -273,13 +274,13 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+    backgroundColor: colors.backdrop,
   },
   backdrop: {
     flex: 1,
   },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingHorizontal: 20,
@@ -291,13 +292,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 999,
-    backgroundColor: '#cbd5e1',
+    backgroundColor: colors.border,
     marginBottom: 12,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
     marginBottom: 16,
   },
   form: {
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#334155',
+    color: colors.textSecondary,
   },
   typeRow: {
     flexDirection: 'row',
@@ -320,26 +321,26 @@ const styles = StyleSheet.create({
   typeChip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   typeChipSelected: {
-    borderColor: '#2563eb',
-    backgroundColor: '#eff6ff',
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
   },
   typeChipText: {
     fontSize: 13,
-    color: '#64748b',
+    color: colors.textSecondary,
     fontWeight: '500',
   },
   typeChipTextSelected: {
-    color: '#2563eb',
+    color: colors.accent,
   },
   lockedType: {
     fontSize: 14,
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   iconGrid: {
     flexDirection: 'row',
@@ -351,17 +352,17 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   iconOptionSelected: {
-    borderColor: '#2563eb',
-    backgroundColor: '#eff6ff',
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
   },
   error: {
-    color: '#ef4444',
+    color: colors.error,
     fontSize: 14,
     textAlign: 'center',
   },

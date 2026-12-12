@@ -3,9 +3,9 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  View,
   type PressableProps,
 } from 'react-native';
+import { colors } from '@/constants/theme';
 
 interface ButtonProps extends Omit<PressableProps, 'style'> {
   title: string;
@@ -35,7 +35,9 @@ export function Button({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? '#fff' : '#2563eb'} />
+        <ActivityIndicator
+          color={variant === 'primary' ? colors.surface : colors.accent}
+        />
       ) : (
         <Text style={[styles.text, variant === 'secondary' && styles.secondaryText]}>
           {title}
@@ -55,12 +57,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   primary: {
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.accent,
   },
   secondary: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.accentSoft,
     borderWidth: 1,
-    borderColor: '#bfdbfe',
+    borderColor: colors.accentBorder,
   },
   pressed: {
     opacity: 0.85,
@@ -69,11 +71,11 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   text: {
-    color: '#fff',
+    color: colors.surface,
     fontSize: 16,
     fontWeight: '600',
   },
   secondaryText: {
-    color: '#2563eb',
+    color: colors.accent,
   },
 });

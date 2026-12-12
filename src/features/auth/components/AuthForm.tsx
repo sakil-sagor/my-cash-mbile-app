@@ -3,6 +3,7 @@ import { useForm, Controller, type Control, type FieldErrors } from 'react-hook-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { colors } from '@/constants/theme';
 import {
   loginSchema,
   registerSchema,
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   error: {
-    color: '#ef4444',
+    color: colors.error,
     fontSize: 14,
     textAlign: 'center',
   },

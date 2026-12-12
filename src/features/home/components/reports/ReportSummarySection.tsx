@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { SummaryCard } from '@/features/home/components/SummaryCard';
+import { colors } from '@/constants/theme';
 import type { TransactionSummaryDto } from '@/types/api.types';
 import { useFormatMoney } from '@/utils/money.util';
 import { LoanSummaryCard } from './LoanSummaryCard';
@@ -20,16 +21,16 @@ export function ReportSummarySection({ summary }: ReportSummarySectionProps) {
           amount={formatAmount(summary.totalIncome)}
           subtitle="Selected period"
           icon="trending-up"
-          backgroundColor="#ecfdf5"
-          iconColor="#059669"
+          backgroundColor={colors.incomeSoft}
+          iconColor={colors.income}
         />
         <SummaryCard
           title="Total Expense"
           amount={formatAmount(summary.totalExpense)}
           subtitle="Selected period"
           icon="trending-down"
-          backgroundColor="#fff1f2"
-          iconColor="#e11d48"
+          backgroundColor={colors.expenseSoft}
+          iconColor={colors.expense}
         />
       </View>
       <View style={styles.row}>
@@ -43,8 +44,8 @@ export function ReportSummarySection({ summary }: ReportSummarySectionProps) {
           amount={formatAmount(summary.totalBalance)}
           subtitle="Income + Borrowed − Expense − Lent"
           icon="activity"
-          backgroundColor="#eff6ff"
-          iconColor="#2563eb"
+          backgroundColor={colors.accentSoft}
+          iconColor={colors.accent}
         />
       </View>
     </View>

@@ -5,6 +5,7 @@ import { AuthNavigator } from './AuthNavigator';
 import { AppNavigator } from './AppNavigator';
 import { useAuth } from '@/hooks/useAuth';
 import { usePreferencesStore } from '@/store/preferences.store';
+import { colors } from '@/constants/theme';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -21,7 +22,7 @@ export function RootNavigator() {
   if (isHydrating || isAuthenticated === null) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator size="large" color="#2563eb" />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -42,6 +43,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
 });

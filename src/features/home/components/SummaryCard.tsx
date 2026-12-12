@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
+import { colors } from '@/constants/theme';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -23,7 +24,7 @@ export function SummaryCard({
 }: SummaryCardProps) {
   return (
     <View style={[styles.card, { backgroundColor }]}>
-      <View style={[styles.iconWrap, { backgroundColor: '#fff' }]}>
+      <View style={[styles.iconWrap, { backgroundColor: colors.surface }]}>
         <Feather name={icon} size={18} color={iconColor} />
       </View>
       <Text style={styles.title}>{title}</Text>
@@ -40,8 +41,8 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 6,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    shadowColor: '#0f172a',
+    borderColor: colors.border,
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -58,15 +59,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   amount: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
   subtitle: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: colors.textMuted,
   },
 });

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
+import { colors } from '@/constants/theme';
 import { useGoogleLogin } from '../hooks/useGoogleLogin';
 import { parseApiError } from '@/utils/error.util';
 
@@ -57,14 +58,14 @@ const styles = StyleSheet.create({
   divider: {
     flex: 1,
     height: 1,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: colors.border,
   },
   dividerText: {
-    color: '#94a3b8',
+    color: colors.textMuted,
     fontSize: 14,
   },
   error: {
-    color: '#ef4444',
+    color: colors.error,
     fontSize: 14,
     textAlign: 'center',
   },

@@ -13,6 +13,7 @@ import {
   useInfiniteTransactions,
   useTransactionSummary,
 } from '@/features/transaction/hooks/useTransactions';
+import { colors } from '@/constants/theme';
 import type { TransactionDto } from '@/types/api.types';
 import {
   getLocalDayEnd,
@@ -151,7 +152,7 @@ export function ReportsScreen() {
 
       {isSummaryLoading ? (
         <View style={styles.centeredState}>
-          <ActivityIndicator color="#2563eb" />
+          <ActivityIndicator color={colors.accent} />
         </View>
       ) : null}
 
@@ -173,7 +174,7 @@ export function ReportsScreen() {
   const listEmpty = (
     <View style={styles.emptyState}>
       {isTransactionsLoading ? (
-        <ActivityIndicator color="#2563eb" />
+        <ActivityIndicator color={colors.accent} />
       ) : null}
       {isTransactionsError ? (
         <Text style={styles.errorText}>
@@ -209,7 +210,7 @@ export function ReportsScreen() {
           ListFooterComponent={
             isFetchingNextPage ? (
               <View style={styles.footerLoading}>
-                <ActivityIndicator color="#2563eb" />
+                <ActivityIndicator color={colors.accent} />
               </View>
             ) : undefined
           }
@@ -221,8 +222,8 @@ export function ReportsScreen() {
             <RefreshControl
               refreshing={isRefreshing}
               onRefresh={onRefresh}
-              colors={['#2563eb']}
-              tintColor="#2563eb"
+              colors={[colors.accent]}
+              tintColor={colors.accent}
             />
           }
         />
@@ -234,7 +235,7 @@ export function ReportsScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   scrollArea: {
     flex: 1,
@@ -253,11 +254,16 @@ const styles = StyleSheet.create({
   historyHeading: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
     marginTop: 4,
   },
   itemWrap: {
-    marginBottom: 10,
+    marginBottom: 8,
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
   },
   centeredState: {
     alignItems: 'center',
@@ -271,17 +277,17 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#0f172a',
+    color: colors.text,
     textAlign: 'center',
   },
   emptyBody: {
     fontSize: 14,
-    color: '#64748b',
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
   errorText: {
-    color: '#b91c1c',
+    color: colors.error,
     fontSize: 14,
   },
   footerLoading: {

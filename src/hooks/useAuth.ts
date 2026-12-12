@@ -7,6 +7,7 @@ export function useAuth() {
   const hydrate = useAuthStore((state) => state.hydrate);
   const setSession = useAuthStore((state) => state.setSession);
   const fetchProfile = useAuthStore((state) => state.fetchProfile);
+  const updateLocalUser = useAuthStore((state) => state.updateLocalUser);
   const logout = useAuthStore((state) => state.logout);
 
   return {
@@ -16,6 +17,7 @@ export function useAuth() {
     hydrate,
     setSession,
     fetchProfile,
+    updateLocalUser,
     logout,
   };
 }

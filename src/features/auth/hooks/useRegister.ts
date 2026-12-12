@@ -9,7 +9,11 @@ export function useRegister() {
   return useMutation({
     mutationFn: (input: RegisterInput) => registerApi(input),
     onSuccess: async (data) => {
-      await setSession(data.user, data.accessToken, data.refreshToken);
+      await setSession(
+        { ...data.user, hasPassword: true },
+        data.accessToken,
+        data.refreshToken,
+      );
     },
   });
 }

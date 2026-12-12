@@ -12,6 +12,7 @@ import DateTimePicker, {
 import { Feather } from '@expo/vector-icons';
 import { z } from 'zod';
 import { Button } from '@/components/ui/Button';
+import { colors } from '@/constants/theme';
 import { formatDisplayDate, toDateOnlyIso } from '@/utils/date.util';
 
 const dateRangeSchema = z
@@ -96,7 +97,7 @@ export function CustomDateRangeFilter({
             <Text style={styles.selectText}>
               {formatDisplayDate(toDateOnlyIso(startDate))}
             </Text>
-            <Feather name="calendar" size={16} color="#64748b" />
+            <Feather name="calendar" size={16} color={colors.textSecondary} />
           </Pressable>
         </View>
         <View style={styles.field}>
@@ -109,7 +110,7 @@ export function CustomDateRangeFilter({
             <Text style={styles.selectText}>
               {formatDisplayDate(toDateOnlyIso(endDate))}
             </Text>
-            <Feather name="calendar" size={16} color="#64748b" />
+            <Feather name="calendar" size={16} color={colors.textSecondary} />
           </Pressable>
         </View>
       </View>
@@ -145,9 +146,9 @@ export function CustomDateRangeFilter({
 const styles = StyleSheet.create({
   container: {
     gap: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
     borderRadius: 14,
     padding: 14,
   },
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   selectButton: {
     flexDirection: 'row',
@@ -170,20 +171,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 12,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   selectText: {
     flex: 1,
     fontSize: 14,
     fontWeight: '500',
-    color: '#0f172a',
+    color: colors.text,
   },
   errorText: {
     fontSize: 13,
-    color: '#b91c1c',
+    color: colors.error,
   },
 });

@@ -2,6 +2,13 @@ import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  colors,
+  minTouchTarget,
+  shadows,
+  spacing,
+  typography,
+} from '@/constants/theme';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -21,9 +28,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'category', label: 'Category', icon: 'tag' },
   { id: 'menu', label: 'Menu', icon: 'menu' },
 ];
-
-const ACTIVE_COLOR = '#2563eb';
-const INACTIVE_COLOR = '#94a3b8';
 
 export type BottomNavActiveTab = 'home' | 'reports' | 'category' | 'add';
 
@@ -47,7 +51,12 @@ export function BottomNavBar({
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+    <View
+      style={[
+        styles.bar,
+        { paddingBottom: Math.max(insets.bottom, spacing.sm) },
+      ]}
+    >
       {NAV_ITEMS.map((item) => {
         if (item.isCenter) {
           const isAddActive = activeTab === 'add';
@@ -65,12 +74,14 @@ export function BottomNavBar({
                   isAddActive ? styles.addButtonActive : null,
                 ]}
               >
-                <Feather name={item.icon} size={26} color="#fff" />
+                <Feather name={item.icon} size={26} color={colors.surface} />
               </View>
               <Text
                 style={[
                   styles.addLabel,
-                  { color: isAddActive ? ACTIVE_COLOR : INACTIVE_COLOR },
+                  {
+                    color: isAddActive ? colors.accent : colors.textMuted,
+                  },
                 ]}
               >
                 {item.label}
@@ -84,7 +95,7 @@ export function BottomNavBar({
           (item.id === 'reports' && activeTab === 'reports') ||
           (item.id === 'category' && activeTab === 'category') ||
           (item.id === 'add' && activeTab === 'add');
-        const color = isActive ? ACTIVE_COLOR : INACTIVE_COLOR;
+        const color = isActive ? colors.accent : colors.textMuted;
 
         let onPress: (() => void) | undefined;
         if (item.id === 'menu') {
@@ -103,7 +114,10 @@ export function BottomNavBar({
             accessibilityRole="button"
             accessibilityLabel={item.label}
             onPress={onPress}
-            style={styles.item}
+            style={({ pressed }) => [
+              styles.item,
+              pressed ? styles.itemPressed : null,
+            ]}
           >
             <Feather name={item.icon} size={22} color={color} />
             <Text style={[styles.label, { color }]}>{item.label}</Text>
@@ -119,53 +133,55 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#e2e8f0',
-    paddingTop: 10,
-    paddingHorizontal: 8,
-    shadowColor: '#0f172a',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 8,
+    backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    ...shadows.nav,
   },
   item: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 4,
+    gap: spacing.xs,
+    minHeight: minTouchTarget,
+    paddingVertical: spacing.sm,
+    borderRadius: 12,
+  },
+  itemPressed: {
+    backgroundColor: colors.surfaceMuted,
   },
   centerSlot: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: 4,
-    marginTop: -22,
+    gap: spacing.xs,
+    marginTop: -20,
+    minHeight: minTouchTarget + 20,
   },
   addButton: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#2563eb',
+    shadowColor: colors.accent,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.28,
     shadowRadius: 8,
     elevation: 6,
   },
   addButtonActive: {
-    backgroundColor: '#1d4ed8',
+    backgroundColor: colors.accentPressed,
   },
   addLabel: {
+    ...typography.caption,
     fontSize: 11,
-    fontWeight: '500',
   },
   label: {
+    ...typography.caption,
     fontSize: 11,
-    fontWeight: '500',
   },
 });

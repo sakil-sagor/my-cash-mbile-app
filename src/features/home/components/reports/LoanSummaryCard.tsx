@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { colors } from '@/constants/theme';
 
 interface LoanSummaryCardProps {
   borrowedAmount: string;
@@ -35,9 +36,9 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 6,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
     backgroundColor: '#fffbeb',
-    shadowColor: '#0f172a',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -50,21 +51,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   title: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   amount: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
   subtitle: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: colors.textMuted,
   },
   details: {
     marginTop: 4,
@@ -73,6 +74,6 @@ const styles = StyleSheet.create({
   detailLine: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#64748b',
+    color: colors.textSecondary,
   },
 });

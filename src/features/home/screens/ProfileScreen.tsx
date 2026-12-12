@@ -10,6 +10,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
+import { colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDisplayDate } from '@/utils/date.util';
 import { parseApiError } from '@/utils/error.util';
@@ -87,7 +88,7 @@ export function ProfileScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.loading}>
-          <ActivityIndicator size="large" color="#2563eb" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </SafeAreaView>
     );
@@ -146,7 +147,7 @@ export function ProfileScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   loading: {
     flex: 1,
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -175,27 +176,27 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#fff',
+    color: colors.surface,
   },
   name: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
   email: {
     fontSize: 15,
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   error: {
     fontSize: 14,
-    color: '#e11d48',
+    color: colors.expense,
     textAlign: 'center',
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
     paddingHorizontal: 16,
     paddingVertical: 4,
   },
@@ -205,16 +206,16 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: colors.border,
   },
   detailLabel: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   detailValue: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#0f172a',
+    color: colors.text,
   },
 });

@@ -7,6 +7,7 @@ import { CategoriesScreen } from '@/features/category/screens/CategoriesScreen';
 import { HomeScreen } from '@/features/home/screens/HomeScreen';
 import { ProfileScreen } from '@/features/home/screens/ProfileScreen';
 import { ReportsScreen } from '@/features/home/screens/ReportsScreen';
+import { SettingsScreen } from '@/features/settings/screens/SettingsScreen';
 import { AddTransactionScreen } from '@/features/transaction/screens/AddTransactionScreen';
 import {
   createBottomTabNavigator,
@@ -14,15 +15,16 @@ import {
   type BottomTabNavigationProp,
 } from '@react-navigation/bottom-tabs';
 import { useCallback, useRef, useState } from 'react';
+import { colors } from '@/constants/theme';
 import type { AppTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
 const stackHeaderOptions = {
   headerShown: true,
-  headerTintColor: '#2563eb',
-  headerTitleStyle: { color: '#0f172a', fontWeight: '600' as const },
-  headerStyle: { backgroundColor: '#f8fafc' },
+  headerTintColor: colors.accent,
+  headerTitleStyle: { color: colors.text, fontWeight: '600' as const },
+  headerStyle: { backgroundColor: colors.page },
   headerShadowVisible: false,
 };
 
@@ -37,6 +39,7 @@ function routeToActiveTab(
     case 'AddTransaction':
       return 'add';
     case 'Profile':
+    case 'Settings':
     case 'Home':
     default:
       return 'home';
@@ -79,7 +82,7 @@ export function AppNavigator() {
   }, []);
 
   const handleMenuNavigate = useCallback(
-    (route: keyof Pick<AppTabParamList, 'Profile'>) => {
+    (route: keyof Pick<AppTabParamList, 'Profile' | 'Settings'>) => {
       tabNavigationRef.current?.navigate(route);
     },
     [],
@@ -125,6 +128,14 @@ export function AppNavigator() {
           options={{
             ...stackHeaderOptions,
             title: 'Profile',
+          }}
+        />
+        <Tab.Screen
+          name="Settings"
+          component={SettingsScreen}
+          options={{
+            ...stackHeaderOptions,
+            title: 'Settings',
           }}
         />
       </Tab.Navigator>

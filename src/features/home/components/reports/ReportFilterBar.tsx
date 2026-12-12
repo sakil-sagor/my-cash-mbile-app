@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors } from '@/constants/theme';
 
 export type ReportFilterMode = 'monthly' | 'custom';
 
@@ -40,7 +41,7 @@ export function ReportFilterBar({ mode, onChange }: ReportFilterBarProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#e2e8f0',
+    backgroundColor: colors.border,
     borderRadius: 12,
     padding: 4,
     gap: 4,
@@ -53,8 +54,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   optionActive: {
-    backgroundColor: '#fff',
-    shadowColor: '#0f172a',
+    backgroundColor: colors.surface,
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
@@ -63,9 +64,9 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   optionTextActive: {
-    color: '#2563eb',
+    color: colors.accent,
   },
 });

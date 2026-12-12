@@ -21,12 +21,14 @@ interface AuthState {
       id: string;
       email: string;
       name: string | null;
+      hasPassword?: boolean;
       createdAt?: string | null;
     },
     accessToken: string,
     refreshToken: string,
   ) => Promise<void>;
   fetchProfile: () => Promise<void>;
+  updateLocalUser: (patch: Partial<Pick<AuthUser, 'name' | 'hasPassword'>>) => void;
   logout: () => Promise<void>;
 }
 
@@ -71,6 +73,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         id: user.id,
         email: user.email,
         name: user.name,
+        hasPassword: user.hasPassword ?? false,
         createdAt: user.createdAt ?? null,
       },
       isAuthenticated: true,
@@ -93,9 +96,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         id: profile.id,
         email: profile.email,
         name: profile.name,
+        hasPassword: profile.hasPassword,
         createdAt: profile.createdAt,
       },
       isAuthenticated: true,
+    });
+  },
+
+  updateLocalUser: (patch) => {
+    const current = get().user;
+    if (!current) {
+      return;
+    }
+
+    set({
+      user: {
+        ...current,
+        ...patch,
+      },
     });
   },
 

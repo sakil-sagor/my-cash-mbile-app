@@ -9,7 +9,11 @@ export function useLogin() {
   return useMutation({
     mutationFn: (input: LoginInput) => loginApi(input),
     onSuccess: async (data) => {
-      await setSession(data.user, data.accessToken, data.refreshToken);
+      await setSession(
+        { ...data.user, hasPassword: true },
+        data.accessToken,
+        data.refreshToken,
+      );
     },
   });
 }
