@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { colors } from '@/constants/theme';
 import { getTransactionTypeOption } from '@/features/transaction/constants/transaction-types';
 import type { TransactionSummaryDto, TransactionType } from '@/types/api.types';
 import { useFormatMoney } from '@/utils/money.util';
@@ -65,7 +66,10 @@ export function ReportBreakdownSection({
               <View
                 style={[
                   styles.iconWrap,
-                  { borderColor: option.borderColor, backgroundColor: '#fff' },
+                  {
+                    borderColor: option.borderColor,
+                    backgroundColor: colors.surface,
+                  },
                 ]}
               >
                 <Feather
@@ -96,7 +100,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
   list: {
     gap: 8,
@@ -125,11 +129,11 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#0f172a',
+    color: colors.text,
   },
   count: {
     fontSize: 12,
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   amount: {
     fontSize: 15,

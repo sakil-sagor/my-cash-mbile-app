@@ -14,15 +14,16 @@ import {
   type BottomTabNavigationProp,
 } from '@react-navigation/bottom-tabs';
 import { useCallback, useRef, useState } from 'react';
+import { colors } from '@/constants/theme';
 import type { AppTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
 const stackHeaderOptions = {
   headerShown: true,
-  headerTintColor: '#2563eb',
-  headerTitleStyle: { color: '#0f172a', fontWeight: '600' as const },
-  headerStyle: { backgroundColor: '#f8fafc' },
+  headerTintColor: colors.accent,
+  headerTitleStyle: { color: colors.text, fontWeight: '600' as const },
+  headerStyle: { backgroundColor: colors.page },
   headerShadowVisible: false,
 };
 

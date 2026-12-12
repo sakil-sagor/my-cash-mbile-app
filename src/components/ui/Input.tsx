@@ -5,6 +5,7 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
+import { colors } from '@/constants/theme';
 
 interface InputProps extends TextInputProps {
   label: string;
@@ -17,7 +18,7 @@ export function Input({ label, error, style, ...props }: InputProps) {
       <Text style={styles.label}>{label}</Text>
       <TextInput
         style={[styles.input, error ? styles.inputError : undefined, style]}
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={colors.textMuted}
         autoCapitalize="none"
         {...props}
       />
@@ -33,23 +34,23 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#334155',
+    color: colors.textSecondary,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
-    color: '#0f172a',
-    backgroundColor: '#fff',
+    color: colors.text,
+    backgroundColor: colors.surface,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: colors.error,
   },
   error: {
     fontSize: 12,
-    color: '#ef4444',
+    color: colors.error,
   },
 });

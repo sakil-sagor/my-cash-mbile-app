@@ -1,4 +1,5 @@
 import { useCategories } from '@/features/category/hooks/useCategories';
+import { colors } from '@/constants/theme';
 import type { AppTabParamList } from '@/navigation/types';
 import type { TransactionType } from '@/types/api.types';
 import { toDateOnlyIso } from '@/utils/date.util';
@@ -96,7 +97,7 @@ export function AddTransactionScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   container: {
     flex: 1,
@@ -106,25 +107,25 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 15,
-    color: '#64748b',
+    color: colors.textSecondary,
     lineHeight: 22,
     marginBottom: 20,
   },
   successBanner: {
-    backgroundColor: '#ecfdf5',
+    backgroundColor: colors.incomeSoft,
     borderWidth: 1,
-    borderColor: '#a7f3d0',
+    borderColor: '#A8DFC4',
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
   },
   successText: {
-    color: '#047857',
+    color: colors.income,
     fontSize: 14,
     fontWeight: '600',
   },

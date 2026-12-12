@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
+import { colors } from '@/constants/theme';
 import { AuthForm } from '../components/AuthForm';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { useLogin } from '../hooks/useLogin';
@@ -47,20 +48,20 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
   subtitle: {
     fontSize: 16,
-    color: '#64748b',
+    color: colors.textSecondary,
     marginBottom: 8,
   },
   footer: {
     textAlign: 'center',
-    color: '#64748b',
+    color: colors.textSecondary,
     fontSize: 14,
   },
   link: {
-    color: '#2563eb',
+    color: colors.accent,
     fontWeight: '600',
   },
 });

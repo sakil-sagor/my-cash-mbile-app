@@ -13,6 +13,14 @@ import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CURRENCIES, getCurrency } from '@/constants/currencies';
+import {
+  colors,
+  hitSlop,
+  minTouchTarget,
+  radii,
+  spacing,
+  typography,
+} from '@/constants/theme';
 import type { AppTabParamList } from '@/navigation/types';
 import { usePreferencesStore } from '@/store/preferences.store';
 
@@ -119,8 +127,8 @@ export function SideMenuDrawer({
             styles.panel,
             {
               width: PANEL_WIDTH,
-              paddingTop: insets.top + 12,
-              paddingBottom: Math.max(insets.bottom, 16),
+              paddingTop: insets.top + spacing.md,
+              paddingBottom: Math.max(insets.bottom, spacing.lg),
               transform: [{ translateX: slideX }],
             },
           ]}
@@ -131,10 +139,10 @@ export function SideMenuDrawer({
               accessibilityRole="button"
               accessibilityLabel="Close menu"
               onPress={onClose}
-              hitSlop={12}
+              hitSlop={hitSlop.md}
               style={styles.closeButton}
             >
-              <Feather name="x" size={22} color="#64748b" />
+              <Feather name="x" size={22} color={colors.textSecondary} />
             </Pressable>
           </View>
 
@@ -155,13 +163,13 @@ export function SideMenuDrawer({
                 ]}
               >
                 <View style={styles.menuIconWrap}>
-                  <Feather name={item.icon} size={18} color="#2563eb" />
+                  <Feather name={item.icon} size={18} color={colors.accent} />
                 </View>
                 <Text style={styles.menuLabel}>{item.label}</Text>
                 {item.id === 'currency' ? (
                   <Text style={styles.menuValue}>{selectedCurrency.code}</Text>
                 ) : null}
-                <Feather name="chevron-right" size={18} color="#cbd5e1" />
+                <Feather name="chevron-right" size={18} color={colors.border} />
               </Pressable>
             ))}
           </View>
@@ -181,7 +189,7 @@ export function SideMenuDrawer({
           <Pressable
             style={[
               styles.sheet,
-              { paddingBottom: Math.max(insets.bottom, 16) },
+              { paddingBottom: Math.max(insets.bottom, spacing.lg) },
             ]}
             onPress={(event) => event.stopPropagation()}
           >
@@ -192,7 +200,10 @@ export function SideMenuDrawer({
                   key={currency.code}
                   accessibilityRole="button"
                   accessibilityLabel={`${currency.name}, ${currency.code}`}
-                  style={styles.sheetItem}
+                  style={({ pressed }) => [
+                    styles.sheetItem,
+                    pressed ? styles.sheetItemPressed : null,
+                  ]}
                   onPress={() => handleSelectCurrency(currency.code)}
                 >
                   <View style={styles.sheetSymbolWrap}>
@@ -203,7 +214,7 @@ export function SideMenuDrawer({
                     <Text style={styles.sheetItemCode}>{currency.code}</Text>
                   </View>
                   {currencyCode === currency.code ? (
-                    <Feather name="check" size={18} color="#2563eb" />
+                    <Feather name="check" size={18} color={colors.accent} />
                   ) : null}
                 </Pressable>
               ))}
@@ -223,17 +234,17 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+    backgroundColor: colors.backdrop,
   },
   panel: {
     height: '100%',
-    backgroundColor: '#fff',
-    paddingHorizontal: 20,
-    borderTopLeftRadius: 16,
-    borderBottomLeftRadius: 16,
-    shadowColor: '#0f172a',
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.xl,
+    borderTopLeftRadius: radii.lg,
+    borderBottomLeftRadius: radii.lg,
+    shadowColor: colors.shadow,
     shadowOffset: { width: -4, height: 0 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.1,
     shadowRadius: 16,
     elevation: 16,
   },
@@ -241,40 +252,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   headerTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#0f172a',
+    ...typography.heading,
+    color: colors.text,
   },
   closeButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: minTouchTarget,
+    height: minTouchTarget,
+    borderRadius: radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   list: {
-    gap: 4,
+    gap: spacing.xs,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    borderRadius: 12,
+    gap: spacing.md + 2,
+    minHeight: minTouchTarget + 8,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.md,
   },
   menuRowPressed: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   menuIconWrap: {
     width: 36,
     height: 36,
-    borderRadius: 10,
-    backgroundColor: '#eff6ff',
+    borderRadius: radii.sm,
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -282,55 +293,59 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '500',
-    color: '#0f172a',
+    color: colors.text,
   },
   menuValue: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   sheetBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: colors.backdrop,
   },
   sheet: {
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingTop: 16,
-    paddingHorizontal: 20,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
+    paddingTop: spacing.lg,
+    paddingHorizontal: spacing.xl,
     maxHeight: '70%',
   },
   sheetTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: 8,
+    color: colors.text,
+    marginBottom: spacing.sm,
   },
   sheetList: {
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   sheetItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 14,
+    gap: spacing.md,
+    minHeight: minTouchTarget + 8,
+    paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e2e8f0',
+    borderBottomColor: colors.border,
+  },
+  sheetItemPressed: {
+    backgroundColor: colors.page,
   },
   sheetSymbolWrap: {
     width: 40,
     height: 40,
-    borderRadius: 10,
-    backgroundColor: '#eff6ff',
+    borderRadius: radii.sm,
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sheetSymbol: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#2563eb',
+    color: colors.accent,
   },
   sheetMeta: {
     flex: 1,
@@ -339,10 +354,10 @@ const styles = StyleSheet.create({
   sheetItemText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#0f172a',
+    color: colors.text,
   },
   sheetItemCode: {
     fontSize: 13,
-    color: '#64748b',
+    color: colors.textSecondary,
   },
 });

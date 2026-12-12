@@ -1,10 +1,16 @@
-import { SummaryCard } from '@/features/home/components/SummaryCard';
+import { BalanceHero } from '@/features/home/components/BalanceHero';
+import { IncomeExpenseStrip } from '@/features/home/components/IncomeExpenseStrip';
 import { TransactionListItem } from '@/features/transaction/components/TransactionListItem';
 import {
   useTransactions,
   useTransactionSummary,
 } from '@/features/transaction/hooks/useTransactions';
-import { getLocalMonthEnd, getLocalMonthStart } from '@/utils/date.util';
+import { colors, radii, spacing, typography } from '@/constants/theme';
+import {
+  formatMonthYear,
+  getLocalMonthEnd,
+  getLocalMonthStart,
+} from '@/utils/date.util';
 import { useFormatMoney } from '@/utils/money.util';
 import { useCallback, useMemo } from 'react';
 import {
@@ -19,6 +25,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function HomeScreen() {
   const { formatAmount, zeroAmount } = useFormatMoney();
+
+  const monthLabel = useMemo(() => formatMonthYear(new Date()), []);
 
   const monthParams = useMemo(
     () => ({
@@ -54,6 +62,9 @@ export function HomeScreen() {
     error: transactionsError,
   } = useTransactions(listParams);
 
+  const balanceAmount = summary
+    ? formatAmount(summary.totalBalance)
+    : zeroAmount;
   const incomeAmount = summary
     ? formatAmount(summary.totalIncome)
     : zeroAmount;
@@ -87,46 +98,49 @@ export function HomeScreen() {
             <RefreshControl
               refreshing={isRefreshing}
               onRefresh={onRefresh}
-              colors={['#2563eb']}
-              tintColor="#2563eb"
+              colors={[colors.accent]}
+              tintColor={colors.accent}
             />
           }
         >
-          <View style={styles.headerBlock}>
-            {isSummaryLoading ? (
-              <View style={styles.summaryLoading}>
-                <ActivityIndicator color="#2563eb" />
-              </View>
-            ) : null}
+          <View style={styles.header}>
+            <Text style={styles.appTitle}>My Cash</Text>
+            <Text style={styles.monthLabel}>{monthLabel}</Text>
+          </View>
+
+          <View style={styles.summaryBlock}>
             {isSummaryError ? (
               <Text style={styles.errorText}>
                 Unable to load monthly summary
               </Text>
             ) : null}
 
-            <View style={styles.cardsRow}>
-              <SummaryCard
-                title="Income"
-                amount={incomeAmount}
-                subtitle="This Month"
-                icon="trending-up"
-                backgroundColor="#ecfdf5"
-                iconColor="#059669"
+            <BalanceHero
+              amount={balanceAmount}
+              subtitle="This month"
+              isLoading={isSummaryLoading}
+            />
+
+            {!isSummaryLoading && !isSummaryError ? (
+              <IncomeExpenseStrip
+                incomeAmount={incomeAmount}
+                expenseAmount={expenseAmount}
               />
-              <SummaryCard
-                title="Expense"
-                amount={expenseAmount}
-                subtitle="This Month"
-                icon="trending-down"
-                backgroundColor="#fff1f2"
-                iconColor="#e11d48"
-              />
-            </View>
+            ) : null}
+          </View>
+
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Transactions</Text>
+            {!isTransactionsLoading && !isTransactionsError && items.length > 0 ? (
+              <Text style={styles.sectionMeta}>
+                {items.length} this month
+              </Text>
+            ) : null}
           </View>
 
           {isTransactionsLoading ? (
             <View style={styles.emptyState}>
-              <ActivityIndicator color="#2563eb" />
+              <ActivityIndicator color={colors.accent} />
             </View>
           ) : null}
 
@@ -143,7 +157,7 @@ export function HomeScreen() {
           {!isTransactionsLoading &&
           !isTransactionsError &&
           items.length === 0 ? (
-            <View style={styles.emptyState}>
+            <View style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>No transactions this month</Text>
               <Text style={styles.emptyBody}>
                 Use the Add button below to create your first transaction.
@@ -151,16 +165,16 @@ export function HomeScreen() {
             </View>
           ) : null}
 
-          {!isTransactionsLoading && !isTransactionsError
-            ? items.map((item, index) => (
-                <View
-                  key={item.id}
-                  style={index > 0 ? styles.itemSpacing : undefined}
-                >
+          {!isTransactionsLoading && !isTransactionsError && items.length > 0 ? (
+            <View style={styles.listCard}>
+              {items.map((item, index) => (
+                <View key={item.id}>
+                  {index > 0 ? <View style={styles.rowDivider} /> : null}
                   <TransactionListItem transaction={item} />
                 </View>
-              ))
-            : null}
+              ))}
+            </View>
+          ) : null}
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -170,7 +184,7 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
   scrollArea: {
     flex: 1,
@@ -180,44 +194,83 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 24,
+    paddingHorizontal: spacing.xxl,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
     flexGrow: 1,
+    gap: spacing.xl,
   },
-  headerBlock: {
-    gap: 16,
-    marginBottom: 12,
+  header: {
+    gap: spacing.xs,
   },
-  summaryLoading: {
-    alignItems: 'flex-start',
+  appTitle: {
+    ...typography.heading,
+    color: colors.text,
   },
-  errorText: {
-    color: '#b91c1c',
-    fontSize: 14,
+  monthLabel: {
+    ...typography.label,
+    color: colors.textSecondary,
   },
-  cardsRow: {
+  summaryBlock: {
+    gap: spacing.md,
+  },
+  sectionHeader: {
     flexDirection: 'row',
-    gap: 12,
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: spacing.md,
   },
-  itemSpacing: {
-    marginTop: 10,
+  sectionTitle: {
+    ...typography.title,
+    color: colors.text,
+  },
+  sectionMeta: {
+    ...typography.caption,
+    color: colors.textMuted,
+  },
+  listCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  rowDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.border,
+    marginLeft: spacing.lg + 40 + spacing.md,
   },
   emptyState: {
-    paddingVertical: 32,
+    paddingVertical: spacing.xxxl,
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.sm,
+  },
+  emptyCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    paddingVertical: spacing.xxxl,
+    paddingHorizontal: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   emptyTitle: {
+    ...typography.bodyStrong,
     fontSize: 16,
-    fontWeight: '600',
-    color: '#0f172a',
+    color: colors.text,
     textAlign: 'center',
   },
   emptyBody: {
+    ...typography.body,
     fontSize: 14,
-    color: '#64748b',
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
+  },
+  errorText: {
+    fontSize: 14,
+    color: colors.error,
+    textAlign: 'center',
   },
 });

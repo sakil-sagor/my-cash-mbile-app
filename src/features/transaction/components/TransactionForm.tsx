@@ -16,6 +16,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Feather } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { colors } from '@/constants/theme';
 import type { CategoryDto, TransactionType } from '@/types/api.types';
 import { formatDisplayDate, toDateOnlyIso } from '@/utils/date.util';
 import { useFormatMoney } from '@/utils/money.util';
@@ -211,7 +212,7 @@ export function TransactionForm({
               >
                 {selectedCategory?.name ?? 'Select a category'}
               </Text>
-              <Feather name="chevron-down" size={18} color="#64748b" />
+              <Feather name="chevron-down" size={18} color={colors.textSecondary} />
             </Pressable>
             {errors.categoryId ? (
               <Text style={styles.fieldError}>{errors.categoryId.message}</Text>
@@ -230,7 +231,7 @@ export function TransactionForm({
           <Text style={styles.selectText}>
             {formatDisplayDate(toDateOnlyIso(selectedDate))}
           </Text>
-          <Feather name="calendar" size={18} color="#64748b" />
+          <Feather name="calendar" size={18} color={colors.textSecondary} />
         </Pressable>
         {errors.date ? (
           <Text style={styles.fieldError}>{errors.date.message}</Text>
@@ -312,11 +313,11 @@ export function TransactionForm({
                   <Feather
                     name={resolveIcon(category.icon)}
                     size={18}
-                    color="#2563eb"
+                    color={colors.accent}
                   />
                   <Text style={styles.sheetItemText}>{category.name}</Text>
                   {selectedCategoryId === category.id ? (
-                    <Feather name="check" size={18} color="#2563eb" />
+                    <Feather name="check" size={18} color={colors.accent} />
                   ) : null}
                 </Pressable>
               ))}
@@ -348,14 +349,14 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   errorBanner: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.expenseSoft,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: '#F5C2CA',
     borderRadius: 12,
     padding: 12,
   },
   errorBannerText: {
-    color: '#b91c1c',
+    color: colors.error,
     fontSize: 14,
   },
   field: {
@@ -364,53 +365,53 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#334155',
+    color: colors.textSecondary,
   },
   helper: {
-    color: '#64748b',
+    color: colors.textSecondary,
     fontSize: 14,
   },
   selectButton: {
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   selectError: {
-    borderColor: '#ef4444',
+    borderColor: colors.error,
   },
   selectText: {
     fontSize: 16,
-    color: '#0f172a',
+    color: colors.text,
   },
   placeholder: {
-    color: '#94a3b8',
+    color: colors.textMuted,
   },
   fieldError: {
     fontSize: 12,
-    color: '#ef4444',
+    color: colors.error,
   },
   emptyCategory: {
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
     borderRadius: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     padding: 16,
     gap: 10,
   },
   emptyCategoryTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#0f172a',
+    color: colors.text,
   },
   emptyCategoryBody: {
     fontSize: 14,
-    color: '#64748b',
+    color: colors.textSecondary,
     lineHeight: 20,
   },
   noteInput: {
@@ -422,11 +423,11 @@ const styles = StyleSheet.create({
   },
   sheetBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+    backgroundColor: colors.backdrop,
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingHorizontal: 20,
@@ -437,7 +438,7 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
     marginBottom: 12,
   },
   sheetList: {
@@ -449,11 +450,11 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: colors.surfaceMuted,
   },
   sheetItemText: {
     flex: 1,
     fontSize: 16,
-    color: '#0f172a',
+    color: colors.text,
   },
 });

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { colors } from '@/constants/theme';
 import { formatMonthYear } from '@/utils/date.util';
 
 interface MonthSelectorProps {
@@ -21,7 +22,7 @@ export function MonthSelector({
         onPress={onPrevious}
         style={styles.chevron}
       >
-        <Feather name="chevron-left" size={22} color="#0f172a" />
+        <Feather name="chevron-left" size={22} color={colors.text} />
       </Pressable>
       <Text style={styles.label}>{formatMonthYear(selectedMonth)}</Text>
       <Pressable
@@ -30,7 +31,7 @@ export function MonthSelector({
         onPress={onNext}
         style={styles.chevron}
       >
-        <Feather name="chevron-right" size={22} color="#0f172a" />
+        <Feather name="chevron-right" size={22} color={colors.text} />
       </Pressable>
     </View>
   );
@@ -41,9 +42,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 8,
@@ -59,6 +60,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 16,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
 });

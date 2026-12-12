@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { TransactionDto } from '@/types/api.types';
+import { colors, radii, spacing, typography } from '@/constants/theme';
 import { formatDisplayDate } from '@/utils/date.util';
 import { useFormatMoney } from '@/utils/money.util';
 import { getTransactionTypeOption } from '../constants/transaction-types';
@@ -34,7 +35,6 @@ export function TransactionListItem({ transaction }: TransactionListItemProps) {
   const subtitleParts = [
     ...(showCategoryInSubtitle ? [transaction.category.name] : []),
     typeOption.label,
-    formatDisplayDate(transaction.date),
   ];
 
   return (
@@ -42,10 +42,7 @@ export function TransactionListItem({ transaction }: TransactionListItemProps) {
       <View
         style={[
           styles.iconWrap,
-          {
-            backgroundColor: typeOption.backgroundColor,
-            borderColor: typeOption.borderColor,
-          },
+          { backgroundColor: typeOption.backgroundColor },
         ]}
       >
         <Feather
@@ -59,18 +56,23 @@ export function TransactionListItem({ transaction }: TransactionListItemProps) {
         <Text style={styles.title} numberOfLines={1}>
           {title}
         </Text>
-        <Text style={styles.subtitle} numberOfLines={1}>
-          {subtitleParts.join(' · ')}
-        </Text>
+        <View style={styles.subtitleRow}>
+          {subtitleParts.length > 0 ? (
+            <Text style={styles.subtitle} numberOfLines={1}>
+              {subtitleParts.join(' · ')}
+            </Text>
+          ) : null}
+          <Text style={styles.date}>{formatDisplayDate(transaction.date)}</Text>
+        </View>
       </View>
 
       <Text
         style={[
           styles.amount,
-          { color: isOutflow ? '#e11d48' : '#059669' },
+          { color: isOutflow ? colors.expense : colors.income },
         ]}
       >
-        {isOutflow ? '-' : '+'}
+        {isOutflow ? '−' : '+'}
         {formatAmount(transaction.amount)}
       </Text>
     </View>
@@ -81,37 +83,48 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md + 2,
+    minHeight: 64,
   },
   iconWrap: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   meta: {
     flex: 1,
-    gap: 2,
+    gap: 3,
+    minWidth: 0,
   },
   title: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#0f172a',
+    ...typography.bodyStrong,
+    color: colors.text,
+  },
+  subtitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    flexWrap: 'nowrap',
   },
   subtitle: {
+    flexShrink: 1,
     fontSize: 12,
-    color: '#64748b',
+    color: colors.textSecondary,
+  },
+  date: {
+    fontSize: 12,
+    color: colors.textMuted,
+    flexShrink: 0,
   },
   amount: {
     fontSize: 15,
     fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    marginLeft: spacing.sm,
   },
 });

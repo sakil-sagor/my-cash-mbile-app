@@ -1,5 +1,6 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
+import { colors } from '@/constants/theme';
 import type { CategoryDto } from '@/types/api.types';
 
 interface DeleteCategoryDialogProps {
@@ -46,7 +47,7 @@ export function DeleteCategoryDialog({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: colors.backdrop,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
   dialog: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 20,
     gap: 12,
@@ -62,16 +63,16 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
   message: {
     fontSize: 14,
     lineHeight: 20,
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   error: {
     fontSize: 13,
-    color: '#ef4444',
+    color: colors.error,
   },
   actions: {
     flexDirection: 'row',

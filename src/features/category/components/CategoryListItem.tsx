@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { colors } from '@/constants/theme';
 import type { CategoryDto } from '@/types/api.types';
 import type { CategoryIconName } from '../constants/default-icons';
 import { CATEGORY_ICON_OPTIONS } from '../constants/default-icons';
@@ -32,7 +33,7 @@ export function CategoryListItem({
   return (
     <View style={styles.card}>
       <View style={styles.iconWrap}>
-        <Feather name={resolveIcon(category.icon)} size={18} color="#2563eb" />
+        <Feather name={resolveIcon(category.icon)} size={18} color={colors.accent} />
       </View>
 
       <View style={styles.content}>
@@ -65,7 +66,7 @@ export function CategoryListItem({
           hitSlop={8}
           style={styles.actionButton}
         >
-          <Feather name="edit-2" size={16} color="#64748b" />
+          <Feather name="edit-2" size={16} color={colors.textSecondary} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -74,7 +75,7 @@ export function CategoryListItem({
           hitSlop={8}
           style={styles.actionButton}
         >
-          <Feather name="trash-2" size={16} color="#e11d48" />
+          <Feather name="trash-2" size={16} color={colors.expense} />
         </Pressable>
       </View>
     </View>
@@ -86,12 +87,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.border,
     padding: 14,
-    shadowColor: '#0f172a',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#0f172a',
+    color: colors.text,
   },
   metaRow: {
     flexDirection: 'row',
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 12,
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   badge: {
     borderRadius: 999,
@@ -129,20 +130,20 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   defaultBadge: {
-    backgroundColor: '#f1f5f9',
+    backgroundColor: colors.surfaceMuted,
   },
   customBadge: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.accentSoft,
   },
   badgeText: {
     fontSize: 11,
     fontWeight: '600',
   },
   defaultBadgeText: {
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   customBadgeText: {
-    color: '#2563eb',
+    color: colors.accent,
   },
   actions: {
     flexDirection: 'row',
@@ -154,6 +155,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.page,
   },
 });

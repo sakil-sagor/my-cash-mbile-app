@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { colors } from '@/constants/theme';
 import type { TransactionType } from '@/types/api.types';
 import { TRANSACTION_TYPE_OPTIONS } from '../constants/transaction-types';
 
@@ -28,7 +29,10 @@ export function TransactionTypePicker({ onSelect }: TransactionTypePickerProps) 
           <View
             style={[
               styles.iconWrap,
-              { backgroundColor: '#fff', borderColor: option.borderColor },
+              {
+                backgroundColor: colors.surface,
+                borderColor: option.borderColor,
+              },
             ]}
           >
             <Feather name={option.icon} size={22} color={option.iconColor} />
@@ -70,11 +74,11 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.text,
   },
   description: {
     fontSize: 13,
-    color: '#64748b',
+    color: colors.textSecondary,
     lineHeight: 18,
   },
 });
