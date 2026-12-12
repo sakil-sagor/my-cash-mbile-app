@@ -1,17 +1,12 @@
-import { BottomNavBar } from '@/features/home/components/BottomNavBar';
-import { SideMenuDrawer } from '@/features/home/components/SideMenuDrawer';
 import { SummaryCard } from '@/features/home/components/SummaryCard';
 import { TransactionListItem } from '@/features/transaction/components/TransactionListItem';
 import {
   useTransactions,
   useTransactionSummary,
 } from '@/features/transaction/hooks/useTransactions';
-import type { AppStackParamList } from '@/navigation/types';
 import { getLocalMonthEnd, getLocalMonthStart } from '@/utils/date.util';
 import { formatEuroAmount } from '@/utils/money.util';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -22,12 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-type Navigation = NativeStackNavigationProp<AppStackParamList>;
-
 export function HomeScreen() {
-  const navigation = useNavigation<Navigation>();
-  const [menuOpen, setMenuOpen] = useState(false);
-
   const monthParams = useMemo(
     () => ({
       startDate: getLocalMonthStart(),
@@ -78,10 +68,6 @@ export function HomeScreen() {
   const onRefresh = useCallback(() => {
     void Promise.all([refetchSummary(), refetchTransactions()]);
   }, [refetchSummary, refetchTransactions]);
-
-  const openMenu = useCallback(() => {
-    setMenuOpen(true);
-  }, []);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -175,15 +161,6 @@ export function HomeScreen() {
             : null}
         </ScrollView>
       </View>
-
-      <BottomNavBar
-        activeTab="home"
-        onMenuPress={openMenu}
-        onAddPress={() => navigation.navigate('AddTransaction')}
-        onReportsPress={() => navigation.navigate('Reports')}
-        onCategoriesPress={() => navigation.navigate('Categories')}
-      />
-      <SideMenuDrawer visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </SafeAreaView>
   );
 }

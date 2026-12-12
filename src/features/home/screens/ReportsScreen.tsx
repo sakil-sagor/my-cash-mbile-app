@@ -1,43 +1,36 @@
-import { BottomNavBar } from '@/features/home/components/BottomNavBar';
-import { SideMenuDrawer } from '@/features/home/components/SideMenuDrawer';
 import {
-    CustomDateRangeFilter,
+  CustomDateRangeFilter,
 } from '@/features/home/components/reports/CustomDateRangeFilter';
 import { MonthSelector } from '@/features/home/components/reports/MonthSelector';
 import { ReportBreakdownSection } from '@/features/home/components/reports/ReportBreakdownSection';
 import {
-    ReportFilterBar,
-    type ReportFilterMode,
+  ReportFilterBar,
+  type ReportFilterMode,
 } from '@/features/home/components/reports/ReportFilterBar';
 import { ReportSummarySection } from '@/features/home/components/reports/ReportSummarySection';
 import { TransactionListItem } from '@/features/transaction/components/TransactionListItem';
 import {
-    useInfiniteTransactions,
-    useTransactionSummary,
+  useInfiniteTransactions,
+  useTransactionSummary,
 } from '@/features/transaction/hooks/useTransactions';
-import type { AppStackParamList } from '@/navigation/types';
 import type { TransactionDto } from '@/types/api.types';
 import {
-    getLocalDayEnd,
-    getLocalDayStart,
-    getLocalMonthEnd,
-    getLocalMonthStart,
-    shiftLocalMonth,
+  getLocalDayEnd,
+  getLocalDayStart,
+  getLocalMonthEnd,
+  getLocalMonthStart,
+  shiftLocalMonth,
 } from '@/utils/date.util';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    RefreshControl,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-type Navigation = NativeStackNavigationProp<AppStackParamList>;
 
 const PAGE_LIMIT = 20;
 
@@ -46,8 +39,6 @@ function startOfLocalMonth(reference = new Date()): Date {
 }
 
 export function ReportsScreen() {
-  const navigation = useNavigation<Navigation>();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [filterMode, setFilterMode] = useState<ReportFilterMode>('monthly');
   const [selectedMonth, setSelectedMonth] = useState(() =>
     startOfLocalMonth(),
@@ -116,10 +107,6 @@ export function ReportsScreen() {
   const onRefresh = useCallback(() => {
     void Promise.all([refetchSummary(), refetchTransactions()]);
   }, [refetchSummary, refetchTransactions]);
-
-  const openMenu = useCallback(() => {
-    setMenuOpen(true);
-  }, []);
 
   const handleFilterModeChange = useCallback((mode: ReportFilterMode) => {
     setFilterMode(mode);
@@ -207,7 +194,7 @@ export function ReportsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
+    <SafeAreaView style={styles.safe} edges={['left', 'right']}>
       <View style={styles.scrollArea}>
         <FlatList
           data={isTransactionsLoading || isTransactionsError ? [] : items}
@@ -240,16 +227,6 @@ export function ReportsScreen() {
           }
         />
       </View>
-
-      <BottomNavBar
-        activeTab="reports"
-        onMenuPress={openMenu}
-        onAddPress={() => navigation.navigate('AddTransaction')}
-        onReportsPress={() => undefined}
-        onCategoriesPress={() => navigation.navigate('Categories')}
-        onHomePress={() => navigation.navigate('Home')}
-      />
-      <SideMenuDrawer visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </SafeAreaView>
   );
 }

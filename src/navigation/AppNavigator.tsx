@@ -1,11 +1,20 @@
+import {
+  BottomNavBar,
+  type BottomNavActiveTab,
+} from '@/features/home/components/BottomNavBar';
+import { SideMenuDrawer } from '@/features/home/components/SideMenuDrawer';
 import { CategoriesScreen } from '@/features/category/screens/CategoriesScreen';
 import { HomeScreen } from '@/features/home/screens/HomeScreen';
 import { ReportsScreen } from '@/features/home/screens/ReportsScreen';
 import { AddTransactionScreen } from '@/features/transaction/screens/AddTransactionScreen';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import type { AppStackParamList } from './types';
+import {
+  createBottomTabNavigator,
+  type BottomTabBarProps,
+} from '@react-navigation/bottom-tabs';
+import { useCallback, useState } from 'react';
+import type { AppTabParamList } from './types';
 
-const Stack = createNativeStackNavigator<AppStackParamList>();
+const Tab = createBottomTabNavigator<AppTabParamList>();
 
 const stackHeaderOptions = {
   headerShown: true,
@@ -15,38 +24,88 @@ const stackHeaderOptions = {
   headerShadowVisible: false,
 };
 
-export function AppNavigator() {
+function routeToActiveTab(
+  routeName: keyof AppTabParamList,
+): BottomNavActiveTab {
+  switch (routeName) {
+    case 'Reports':
+      return 'reports';
+    case 'Categories':
+      return 'category';
+    case 'AddTransaction':
+      return 'add';
+    case 'Home':
+    default:
+      return 'home';
+  }
+}
+
+interface AppTabBarProps extends BottomTabBarProps {
+  onMenuPress: () => void;
+}
+
+function AppTabBar({ state, navigation, onMenuPress }: AppTabBarProps) {
+  const currentRoute = state.routes[state.index];
+  const activeTab = routeToActiveTab(
+    currentRoute.name as keyof AppTabParamList,
+  );
+
   return (
-    <Stack.Navigator>
-      <Stack.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="Categories"
-        component={CategoriesScreen}
-        options={{
-          ...stackHeaderOptions,
-          title: 'Categories',
-        }}
-      />
-      <Stack.Screen
-        name="AddTransaction"
-        component={AddTransactionScreen}
-        options={{
-          ...stackHeaderOptions,
-          title: 'Add Transaction',
-        }}
-      />
-      <Stack.Screen
-        name="Reports"
-        component={ReportsScreen}
-        options={{
-          ...stackHeaderOptions,
-          title: 'Reports',
-        }}
-      />
-    </Stack.Navigator>
+    <BottomNavBar
+      activeTab={activeTab}
+      onMenuPress={onMenuPress}
+      onHomePress={() => navigation.navigate('Home')}
+      onReportsPress={() => navigation.navigate('Reports')}
+      onAddPress={() => navigation.navigate('AddTransaction')}
+      onCategoriesPress={() => navigation.navigate('Categories')}
+    />
+  );
+}
+
+export function AppNavigator() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const openMenu = useCallback(() => {
+    setMenuOpen(true);
+  }, []);
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
+
+  return (
+    <>
+      <Tab.Navigator
+        screenOptions={{ headerShown: false }}
+        tabBar={(props) => <AppTabBar {...props} onMenuPress={openMenu} />}
+      >
+        <Tab.Screen name="Home" component={HomeScreen} />
+        <Tab.Screen
+          name="Reports"
+          component={ReportsScreen}
+          options={{
+            ...stackHeaderOptions,
+            title: 'Reports',
+          }}
+        />
+        <Tab.Screen
+          name="AddTransaction"
+          component={AddTransactionScreen}
+          options={{
+            ...stackHeaderOptions,
+            title: 'Add Transaction',
+          }}
+        />
+        <Tab.Screen
+          name="Categories"
+          component={CategoriesScreen}
+          options={{
+            ...stackHeaderOptions,
+            title: 'Categories',
+          }}
+        />
+      </Tab.Navigator>
+      <SideMenuDrawer visible={menuOpen} onClose={closeMenu} />
+    </>
   );
 }

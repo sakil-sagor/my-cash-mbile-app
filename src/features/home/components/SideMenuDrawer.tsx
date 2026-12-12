@@ -11,9 +11,9 @@ import {
 import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { AppStackParamList } from '@/navigation/types';
+import type { AppTabParamList } from '@/navigation/types';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -40,7 +40,7 @@ interface SideMenuDrawerProps {
 export function SideMenuDrawer({ visible, onClose }: SideMenuDrawerProps) {
   const insets = useSafeAreaInsets();
   const navigation =
-    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+    useNavigation<BottomTabNavigationProp<AppTabParamList>>();
   const [mounted, setMounted] = useState(visible);
   const slideX = useRef(new Animated.Value(PANEL_WIDTH)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;

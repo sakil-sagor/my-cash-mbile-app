@@ -25,8 +25,10 @@ const NAV_ITEMS: NavItem[] = [
 const ACTIVE_COLOR = '#2563eb';
 const INACTIVE_COLOR = '#94a3b8';
 
+export type BottomNavActiveTab = 'home' | 'reports' | 'category' | 'add';
+
 interface BottomNavBarProps {
-  activeTab?: 'home' | 'reports';
+  activeTab?: BottomNavActiveTab;
   onMenuPress: () => void;
   onAddPress: () => void;
   onReportsPress: () => void;
@@ -48,6 +50,7 @@ export function BottomNavBar({
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {NAV_ITEMS.map((item) => {
         if (item.isCenter) {
+          const isAddActive = activeTab === 'add';
           return (
             <Pressable
               key={item.id}
@@ -56,17 +59,31 @@ export function BottomNavBar({
               onPress={onAddPress}
               style={styles.centerSlot}
             >
-              <View style={styles.addButton}>
+              <View
+                style={[
+                  styles.addButton,
+                  isAddActive ? styles.addButtonActive : null,
+                ]}
+              >
                 <Feather name={item.icon} size={26} color="#fff" />
               </View>
-              <Text style={styles.addLabel}>{item.label}</Text>
+              <Text
+                style={[
+                  styles.addLabel,
+                  { color: isAddActive ? ACTIVE_COLOR : INACTIVE_COLOR },
+                ]}
+              >
+                {item.label}
+              </Text>
             </Pressable>
           );
         }
 
         const isActive =
           (item.id === 'home' && activeTab === 'home') ||
-          (item.id === 'reports' && activeTab === 'reports');
+          (item.id === 'reports' && activeTab === 'reports') ||
+          (item.id === 'category' && activeTab === 'category') ||
+          (item.id === 'add' && activeTab === 'add');
         const color = isActive ? ACTIVE_COLOR : INACTIVE_COLOR;
 
         let onPress: (() => void) | undefined;
@@ -140,10 +157,12 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 6,
   },
+  addButtonActive: {
+    backgroundColor: '#1d4ed8',
+  },
   addLabel: {
     fontSize: 11,
     fontWeight: '500',
-    color: ACTIVE_COLOR,
   },
   label: {
     fontSize: 11,

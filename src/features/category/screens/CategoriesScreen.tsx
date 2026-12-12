@@ -121,7 +121,7 @@ export function CategoriesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
+    <SafeAreaView style={styles.safe} edges={['left', 'right']}>
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text style={styles.title}>Categories</Text>

@@ -3,11 +3,11 @@ export type AuthStackParamList = {
   Register: undefined;
 };
 
-export type AppStackParamList = {
+export type AppTabParamList = {
   Home: undefined;
-  Categories: undefined;
-  AddTransaction: undefined;
   Reports: undefined;
+  AddTransaction: undefined;
+  Categories: undefined;
 };
 
 export type RootStackParamList = {

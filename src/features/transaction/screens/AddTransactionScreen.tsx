@@ -1,10 +1,10 @@
 import { useCategories } from '@/features/category/hooks/useCategories';
-import type { AppStackParamList } from '@/navigation/types';
+import type { AppTabParamList } from '@/navigation/types';
 import type { TransactionType } from '@/types/api.types';
 import { toDateOnlyIso } from '@/utils/date.util';
 import { parseApiError } from '@/utils/error.util';
 import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,7 +13,7 @@ import { TransactionTypePicker } from '../components/TransactionTypePicker';
 import { useCreateTransaction } from '../hooks/useTransactions';
 import type { CreateTransactionFormValues } from '../types/transaction.schemas';
 
-type Navigation = NativeStackNavigationProp<AppStackParamList>;
+type Navigation = BottomTabNavigationProp<AppTabParamList>;
 
 export function AddTransactionScreen() {
   const navigation = useNavigation<Navigation>();
@@ -49,14 +49,14 @@ export function AddTransactionScreen() {
 
       setSuccessMessage('Transaction saved');
       setSelectedType(null);
-      navigation.goBack();
+      navigation.navigate('Home');
     } catch (error) {
       setErrorMessage(parseApiError(error));
     }
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
+    <SafeAreaView style={styles.safe} edges={['left', 'right']}>
       <View style={styles.container}>
         {successMessage ? (
           <View style={styles.successBanner}>
