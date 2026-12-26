@@ -11,6 +11,13 @@ import type { ApiErrorResponse, ApiSuccessResponse, RefreshResponseDto } from '@
 
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean; _skipAuth?: boolean };
 
+const PUBLIC_AUTH_URLS = [
+  endpoints.auth.login,
+  endpoints.auth.register,
+  endpoints.auth.google,
+  endpoints.auth.refresh,
+] as const;
+
 let isRefreshing = false;
 let refreshQueue: Array<{
   resolve: (token: string) => void;
@@ -26,6 +33,15 @@ function processQueue(error: unknown, token: string | null): void {
     }
   });
   refreshQueue = [];
+}
+
+function isPublicAuthRequest(config: RetryConfig): boolean {
+  if (config._skipAuth) {
+    return true;
+  }
+
+  const url = config.url ?? '';
+  return PUBLIC_AUTH_URLS.some((path) => url === path || url.endsWith(path));
 }
 
 async function refreshAccessToken(): Promise<string> {
@@ -68,7 +84,7 @@ export function setupInterceptors(onUnauthorized: () => void): void {
         error.response?.status !== 401 ||
         !originalRequest ||
         originalRequest._retry ||
-        originalRequest.url === endpoints.auth.refresh
+        isPublicAuthRequest(originalRequest)
       ) {
         return Promise.reject(error);
       }
@@ -94,7 +110,7 @@ export function setupInterceptors(onUnauthorized: () => void): void {
         processQueue(refreshError, null);
         await clearTokens();
         onUnauthorized();
-        return Promise.reject(refreshError);
+        return Promise.reject(error);
       } finally {
         isRefreshing = false;
       }
