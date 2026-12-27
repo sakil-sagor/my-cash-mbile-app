@@ -6,13 +6,19 @@ import {
   useTransactionSummary,
 } from '@/features/transaction/hooks/useTransactions';
 import { colors, radii, spacing, typography } from '@/constants/theme';
+import type { AppStackParamList, AppTabParamList } from '@/navigation/types';
+import type { TransactionDto } from '@/types/api.types';
 import {
   formatMonthYear,
-  getLocalMonthEnd,
-  getLocalMonthStart,
+  getMadridMonthEnd,
+  getMadridMonthStart,
 } from '@/utils/date.util';
 import { useFormatMoney } from '@/utils/money.util';
-import { useCallback, useMemo } from 'react';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import type { CompositeNavigationProp } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -23,17 +29,30 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+type HomeNavigation = CompositeNavigationProp<
+  BottomTabNavigationProp<AppTabParamList, 'Home'>,
+  NativeStackNavigationProp<AppStackParamList>
+>;
+
 export function HomeScreen() {
+  const navigation = useNavigation<HomeNavigation>();
   const { formatAmount, zeroAmount } = useFormatMoney();
 
-  const monthLabel = useMemo(() => formatMonthYear(new Date()), []);
+  const [monthAnchor, setMonthAnchor] = useState(() => new Date());
+  const monthLabel = useMemo(() => formatMonthYear(monthAnchor), [monthAnchor]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setMonthAnchor(new Date());
+    }, []),
+  );
 
   const monthParams = useMemo(
     () => ({
-      startDate: getLocalMonthStart(),
-      endDate: getLocalMonthEnd(),
+      startDate: getMadridMonthStart(monthAnchor),
+      endDate: getMadridMonthEnd(monthAnchor),
     }),
-    [],
+    [monthAnchor],
   );
 
   const listParams = useMemo(
@@ -81,6 +100,15 @@ export function HomeScreen() {
   const onRefresh = useCallback(() => {
     void Promise.all([refetchSummary(), refetchTransactions()]);
   }, [refetchSummary, refetchTransactions]);
+
+  const openTransaction = useCallback(
+    (transaction: TransactionDto) => {
+      navigation.navigate('TransactionDetail', {
+        transactionId: transaction.id,
+      });
+    },
+    [navigation],
+  );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -170,7 +198,10 @@ export function HomeScreen() {
               {items.map((item, index) => (
                 <View key={item.id}>
                   {index > 0 ? <View style={styles.rowDivider} /> : null}
-                  <TransactionListItem transaction={item} />
+                  <TransactionListItem
+                    transaction={item}
+                    onPress={openTransaction}
+                  />
                 </View>
               ))}
             </View>

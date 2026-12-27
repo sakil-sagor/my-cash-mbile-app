@@ -5,8 +5,10 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import {
+  clearTransactionsApi,
   createTransactionApi,
   deleteTransactionApi,
+  getTransactionApi,
   getTransactionSummaryApi,
   listTransactionsApi,
   updateTransactionApi,
@@ -67,6 +69,14 @@ export function useTransactionSummary(params: TransactionSummaryParams) {
   });
 }
 
+export function useTransaction(id: string) {
+  return useQuery({
+    queryKey: transactionKeys.detail(id),
+    queryFn: () => getTransactionApi(id),
+    enabled: id.length > 0,
+  });
+}
+
 export function useCreateTransaction() {
   const queryClient = useQueryClient();
 
@@ -100,6 +110,21 @@ export function useDeleteTransaction() {
 
   return useMutation({
     mutationFn: (id: string) => deleteTransactionApi(id),
+    onSuccess: async (_result, id) => {
+      queryClient.removeQueries({ queryKey: transactionKeys.detail(id) });
+      await queryClient.invalidateQueries({
+        predicate: (query) =>
+          query.queryKey[0] === 'transactions' && query.queryKey[1] !== 'detail',
+      });
+    },
+  });
+}
+
+export function useClearTransactions() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => clearTransactionsApi(),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: transactionKeys.all });
     },

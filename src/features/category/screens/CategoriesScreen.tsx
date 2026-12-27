@@ -25,6 +25,7 @@ import type {
     CreateCategoryFormValues,
     EditCategoryFormValues,
 } from '../types/category.schemas';
+import { useAuth } from '@/hooks/useAuth';
 
 const TABS: { key: CategoryType; label: string }[] = [
   { key: 'INCOME', label: 'Income' },
@@ -48,6 +49,7 @@ export function CategoriesScreen() {
   const createMutation = useCreateCategory();
   const updateMutation = useUpdateCategory();
   const deleteMutation = useDeleteCategory();
+  const { migrationInProgress } = useAuth();
 
   const categories = useMemo(() => data ?? [], [data]);
 
@@ -77,6 +79,9 @@ export function CategoriesScreen() {
   }
 
   async function handleCreate(values: CreateCategoryFormValues) {
+    if (migrationInProgress) {
+      return;
+    }
     setFormError(null);
     try {
       await createMutation.mutateAsync({
@@ -92,7 +97,7 @@ export function CategoriesScreen() {
   }
 
   async function handleEdit(values: EditCategoryFormValues) {
-    if (!editingCategory) return;
+    if (!editingCategory || migrationInProgress) return;
     setFormError(null);
     try {
       await updateMutation.mutateAsync({
@@ -110,7 +115,7 @@ export function CategoriesScreen() {
   }
 
   async function handleDeleteConfirm() {
-    if (!deleteTarget) return;
+    if (!deleteTarget || migrationInProgress) return;
     setDeleteError(null);
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
@@ -128,7 +133,11 @@ export function CategoriesScreen() {
           <Text style={styles.title}>Categories</Text>
           <Text style={styles.subtitle}>Manage your financial categories.</Text>
         </View>
-        <Button title="Add Category" onPress={openCreate} />
+        <Button
+          title="Add Category"
+          disabled={migrationInProgress}
+          onPress={openCreate}
+        />
       </View>
 
       <View style={styles.tabs}>
@@ -177,7 +186,11 @@ export function CategoriesScreen() {
           ListEmptyComponent={
             <View style={styles.center}>
               <Text style={styles.stateText}>No categories in this type yet.</Text>
-              <Button title="Add Category" onPress={openCreate} />
+              <Button
+                title="Add Category"
+                disabled={migrationInProgress}
+                onPress={openCreate}
+              />
             </View>
           }
           renderItem={({ item }) => (

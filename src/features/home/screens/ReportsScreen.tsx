@@ -14,14 +14,21 @@ import {
   useTransactionSummary,
 } from '@/features/transaction/hooks/useTransactions';
 import { colors } from '@/constants/theme';
+import type { AppStackParamList, AppTabParamList } from '@/navigation/types';
 import type { TransactionDto } from '@/types/api.types';
 import {
-  getLocalDayEnd,
-  getLocalDayStart,
-  getLocalMonthEnd,
-  getLocalMonthStart,
-  shiftLocalMonth,
+  getMadridDayEnd,
+  getMadridDayStart,
+  getMadridMonthEnd,
+  getMadridMonthStart,
+  getMadridTodayDate,
+  shiftMadridMonth,
+  startOfMadridMonth,
 } from '@/utils/date.util';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import type { CompositeNavigationProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -33,31 +40,33 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+type ReportsNavigation = CompositeNavigationProp<
+  BottomTabNavigationProp<AppTabParamList, 'Reports'>,
+  NativeStackNavigationProp<AppStackParamList>
+>;
+
 const PAGE_LIMIT = 20;
 
-function startOfLocalMonth(reference = new Date()): Date {
-  return new Date(reference.getFullYear(), reference.getMonth(), 1);
-}
-
 export function ReportsScreen() {
+  const navigation = useNavigation<ReportsNavigation>();
   const [filterMode, setFilterMode] = useState<ReportFilterMode>('monthly');
   const [selectedMonth, setSelectedMonth] = useState(() =>
-    startOfLocalMonth(),
+    startOfMadridMonth(),
   );
   const [draftStartDate, setDraftStartDate] = useState(() =>
-    startOfLocalMonth(),
+    startOfMadridMonth(),
   );
-  const [draftEndDate, setDraftEndDate] = useState(() => new Date());
+  const [draftEndDate, setDraftEndDate] = useState(() => getMadridTodayDate());
   const [appliedCustomRange, setAppliedCustomRange] = useState(() => ({
-    startDate: getLocalMonthStart(),
-    endDate: getLocalMonthEnd(),
+    startDate: getMadridMonthStart(),
+    endDate: getMadridMonthEnd(),
   }));
 
   const appliedRange = useMemo(() => {
     if (filterMode === 'monthly') {
       return {
-        startDate: getLocalMonthStart(selectedMonth),
-        endDate: getLocalMonthEnd(selectedMonth),
+        startDate: getMadridMonthStart(selectedMonth),
+        endDate: getMadridMonthEnd(selectedMonth),
       };
     }
     return appliedCustomRange;
@@ -115,8 +124,8 @@ export function ReportsScreen() {
 
   const handleApplyCustomRange = useCallback(() => {
     setAppliedCustomRange({
-      startDate: getLocalDayStart(draftStartDate),
-      endDate: getLocalDayEnd(draftEndDate),
+      startDate: getMadridDayStart(draftStartDate),
+      endDate: getMadridDayEnd(draftEndDate),
     });
   }, [draftEndDate, draftStartDate]);
 
@@ -126,6 +135,15 @@ export function ReportsScreen() {
     }
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
+  const openTransaction = useCallback(
+    (transaction: TransactionDto) => {
+      navigation.navigate('TransactionDetail', {
+        transactionId: transaction.id,
+      });
+    },
+    [navigation],
+  );
+
   const listHeader = (
     <View style={styles.headerBlock}>
       <ReportFilterBar mode={filterMode} onChange={handleFilterModeChange} />
@@ -134,10 +152,10 @@ export function ReportsScreen() {
         <MonthSelector
           selectedMonth={selectedMonth}
           onPrevious={() =>
-            setSelectedMonth((current) => shiftLocalMonth(current, -1))
+            setSelectedMonth((current) => shiftMadridMonth(current, -1))
           }
           onNext={() =>
-            setSelectedMonth((current) => shiftLocalMonth(current, 1))
+            setSelectedMonth((current) => shiftMadridMonth(current, 1))
           }
         />
       ) : (
@@ -202,7 +220,10 @@ export function ReportsScreen() {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <View style={styles.itemWrap}>
-              <TransactionListItem transaction={item} />
+              <TransactionListItem
+                transaction={item}
+                onPress={openTransaction}
+              />
             </View>
           )}
           ListHeaderComponent={listHeader}

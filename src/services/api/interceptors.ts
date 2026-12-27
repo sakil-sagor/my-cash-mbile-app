@@ -7,15 +7,21 @@ import {
   getRefreshToken,
   setTokens,
 } from '@/services/storage/token-manager';
+import { getGuestCredential } from '@/services/storage/guest-storage';
 import type { ApiErrorResponse, ApiSuccessResponse, RefreshResponseDto } from '@/types/api.types';
 
-type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean; _skipAuth?: boolean };
+type RetryConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+  _skipAuth?: boolean;
+  _dualAuth?: boolean;
+};
 
 const PUBLIC_AUTH_URLS = [
   endpoints.auth.login,
   endpoints.auth.register,
   endpoints.auth.google,
   endpoints.auth.refresh,
+  endpoints.guest.sessions,
 ] as const;
 
 let isRefreshing = false;
@@ -61,17 +67,41 @@ async function refreshAccessToken(): Promise<string> {
   return accessToken;
 }
 
-export function setupInterceptors(onUnauthorized: () => void): void {
+export function setupInterceptors(handlers: {
+  onRegisteredUnauthorized: () => void;
+  onGuestUnauthorized: () => void;
+}): void {
   apiClient.interceptors.request.use(async (config) => {
     if (config._skipAuth) {
       delete config.headers.Authorization;
+      delete config.headers['X-Guest-Credential'];
       return config;
     }
 
     const token = await getAccessToken();
+    const guestCredential = await getGuestCredential();
+
+    if (config._dualAuth) {
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      if (guestCredential) {
+        config.headers['X-Guest-Credential'] = guestCredential;
+      }
+      return config;
+    }
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      delete config.headers['X-Guest-Credential'];
+      return config;
     }
+
+    if (guestCredential) {
+      config.headers['X-Guest-Credential'] = guestCredential;
+      delete config.headers.Authorization;
+    }
+
     return config;
   });
 
@@ -86,6 +116,12 @@ export function setupInterceptors(onUnauthorized: () => void): void {
         originalRequest._retry ||
         isPublicAuthRequest(originalRequest)
       ) {
+        return Promise.reject(error);
+      }
+
+      const accessToken = await getAccessToken();
+      if (!accessToken) {
+        handlers.onGuestUnauthorized();
         return Promise.reject(error);
       }
 
@@ -109,7 +145,7 @@ export function setupInterceptors(onUnauthorized: () => void): void {
       } catch (refreshError) {
         processQueue(refreshError, null);
         await clearTokens();
-        onUnauthorized();
+        handlers.onRegisteredUnauthorized();
         return Promise.reject(error);
       } finally {
         isRefreshing = false;

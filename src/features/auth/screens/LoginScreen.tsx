@@ -6,9 +6,11 @@ import { AuthForm } from '../components/AuthForm';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { useLogin } from '../hooks/useLogin';
 import { parseApiError } from '@/utils/error.util';
-import type { AuthStackParamList } from '@/navigation/types';
+import type { AppStackParamList } from '@/navigation/types';
+import { Button } from '@/components/ui/Button';
+import { navigateAfterAuth } from '../navigate-after-auth';
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
+type Props = NativeStackScreenProps<AppStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation }: Props) {
   const loginMutation = useLogin();
@@ -25,7 +27,11 @@ export function LoginScreen({ navigation }: Props) {
         errorMessage={
           loginMutation.isError ? parseApiError(loginMutation.error) : undefined
         }
-        onSubmit={(values) => loginMutation.mutate(values)}
+        onSubmit={(values) =>
+          loginMutation.mutate(values, {
+            onSuccess: () => navigateAfterAuth(navigation),
+          })
+        }
       />
 
       <GoogleSignInButton />
@@ -36,6 +42,12 @@ export function LoginScreen({ navigation }: Props) {
           Sign up
         </Text>
       </Text>
+
+      <Button
+        title="Continue as guest"
+        variant="secondary"
+        onPress={() => navigation.navigate('Tabs')}
+      />
       </View>
     </ScreenWrapper>
   );

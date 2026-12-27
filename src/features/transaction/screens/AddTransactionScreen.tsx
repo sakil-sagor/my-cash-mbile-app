@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { TransactionForm } from '../components/TransactionForm';
 import { TransactionTypePicker } from '../components/TransactionTypePicker';
 import { useCreateTransaction } from '../hooks/useTransactions';
+import { useAuth } from '@/hooks/useAuth';
 import type { CreateTransactionFormValues } from '../types/transaction.schemas';
 
 type Navigation = BottomTabNavigationProp<AppTabParamList>;
@@ -26,9 +27,10 @@ export function AddTransactionScreen() {
 
   const categoriesQuery = useCategories(selectedType ?? undefined);
   const createMutation = useCreateTransaction();
+  const { migrationInProgress } = useAuth();
 
   async function handleSubmit(values: CreateTransactionFormValues) {
-    if (createMutation.isPending) {
+    if (createMutation.isPending || migrationInProgress) {
       return;
     }
 

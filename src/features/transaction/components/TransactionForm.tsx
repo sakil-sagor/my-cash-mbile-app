@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -18,7 +18,11 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { colors } from '@/constants/theme';
 import type { CategoryDto, TransactionType } from '@/types/api.types';
-import { formatDisplayDate, toDateOnlyIso } from '@/utils/date.util';
+import {
+  formatDisplayDate,
+  getMadridTodayDate,
+  toDateOnlyIso,
+} from '@/utils/date.util';
 import { useFormatMoney } from '@/utils/money.util';
 import {
   CATEGORY_ICON_OPTIONS,
@@ -43,6 +47,9 @@ interface TransactionFormProps {
   categoriesLoading: boolean;
   loading?: boolean;
   errorMessage?: string | null;
+  initialValues?: CreateTransactionFormValues;
+  submitLabel?: string;
+  cancelLabel?: string;
   onSubmit: (values: CreateTransactionFormValues) => void;
   onCancel: () => void;
   onManageCategories: () => void;
@@ -54,6 +61,9 @@ export function TransactionForm({
   categoriesLoading,
   loading = false,
   errorMessage,
+  initialValues,
+  submitLabel = 'Save Transaction',
+  cancelLabel = 'Cancel',
   onSubmit,
   onCancel,
   onManageCategories,
@@ -63,6 +73,21 @@ export function TransactionForm({
   const requiresPerson = type === 'BORROW' || type === 'LENT';
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [categorySheetOpen, setCategorySheetOpen] = useState(false);
+  const [fallbackDate] = useState(() => getMadridTodayDate());
+
+  const defaultValues = useMemo<CreateTransactionFormValues>(() => {
+    const keepOriginalCategory = initialValues?.type === type;
+
+    return {
+      type,
+      amount: initialValues?.amount ?? '',
+      categoryId:
+        keepOriginalCategory && initialValues ? initialValues.categoryId : '',
+      personName: initialValues?.personName ?? '',
+      date: initialValues?.date ?? fallbackDate,
+      note: initialValues?.note ?? '',
+    };
+  }, [fallbackDate, initialValues, type]);
 
   const {
     control,
@@ -73,14 +98,7 @@ export function TransactionForm({
     formState: { errors },
   } = useForm<CreateTransactionFormValues>({
     resolver: zodResolver(createTransactionSchema),
-    defaultValues: {
-      type,
-      amount: '',
-      categoryId: '',
-      personName: '',
-      date: new Date(),
-      note: '',
-    },
+    defaultValues,
   });
 
   const selectedCategoryId = watch('categoryId');
@@ -89,15 +107,8 @@ export function TransactionForm({
     categories.find((category) => category.id === selectedCategoryId) ?? null;
 
   useEffect(() => {
-    reset({
-      type,
-      amount: '',
-      categoryId: '',
-      personName: '',
-      date: new Date(),
-      note: '',
-    });
-  }, [type, reset]);
+    reset(defaultValues);
+  }, [defaultValues, reset]);
 
   function handleDateChange(
     event: DateTimePickerEvent,
@@ -276,14 +287,14 @@ export function TransactionForm({
 
       <View style={styles.actions}>
         <Button
-          title="Save Transaction"
+          title={submitLabel}
           loading={loading}
           disabled={categories.length === 0 || loading}
           onPress={() => {
             void handleSubmit(onSubmit)();
           }}
         />
-        <Button title="Cancel" variant="secondary" onPress={onCancel} />
+        <Button title={cancelLabel} variant="secondary" onPress={onCancel} />
       </View>
 
       <Modal

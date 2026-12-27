@@ -10,7 +10,7 @@ import { colors } from '@/constants/theme';
 interface ButtonProps extends Omit<PressableProps, 'style'> {
   title: string;
   loading?: boolean;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'danger';
 }
 
 export function Button({
@@ -21,6 +21,8 @@ export function Button({
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || loading;
+  const spinnerColor =
+    variant === 'secondary' ? colors.accent : colors.surface;
 
   return (
     <Pressable
@@ -28,16 +30,16 @@ export function Button({
       disabled={isDisabled}
       style={({ pressed }) => [
         styles.base,
-        variant === 'primary' ? styles.primary : styles.secondary,
+        variant === 'primary' ? styles.primary : null,
+        variant === 'secondary' ? styles.secondary : null,
+        variant === 'danger' ? styles.danger : null,
         pressed && !isDisabled ? styles.pressed : null,
         isDisabled ? styles.disabled : null,
       ]}
       {...props}
     >
       {loading ? (
-        <ActivityIndicator
-          color={variant === 'primary' ? colors.surface : colors.accent}
-        />
+        <ActivityIndicator color={spinnerColor} />
       ) : (
         <Text style={[styles.text, variant === 'secondary' && styles.secondaryText]}>
           {title}
@@ -63,6 +65,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentSoft,
     borderWidth: 1,
     borderColor: colors.accentBorder,
+  },
+  danger: {
+    backgroundColor: colors.expense,
   },
   pressed: {
     opacity: 0.85,

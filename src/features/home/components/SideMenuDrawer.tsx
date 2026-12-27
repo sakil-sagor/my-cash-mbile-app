@@ -23,6 +23,7 @@ import {
 } from '@/constants/theme';
 import type { AppTabParamList } from '@/navigation/types';
 import { usePreferencesStore } from '@/store/preferences.store';
+import { useAuth } from '@/hooks/useAuth';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -38,6 +39,11 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'currency', label: 'Currency', icon: 'dollar-sign' },
 ];
 
+const GUEST_AUTH_ITEMS: MenuItem[] = [
+  { id: 'login', label: 'Sign in', icon: 'log-in' },
+  { id: 'register', label: 'Create account', icon: 'user-plus' },
+];
+
 const PANEL_WIDTH = Math.min(Dimensions.get('window').width * 0.78, 320);
 const ANIMATION_MS = 220;
 
@@ -47,16 +53,20 @@ interface SideMenuDrawerProps {
   visible: boolean;
   onClose: () => void;
   onNavigate: (route: SideMenuRoute) => void;
+  onAuthNavigate?: (route: 'Login' | 'Register') => void;
 }
 
 export function SideMenuDrawer({
   visible,
   onClose,
   onNavigate,
+  onAuthNavigate,
 }: SideMenuDrawerProps) {
   const insets = useSafeAreaInsets();
+  const { isGuest } = useAuth();
   const currencyCode = usePreferencesStore((state) => state.currencyCode);
   const setCurrency = usePreferencesStore((state) => state.setCurrency);
+  const menuItems = isGuest ? [...MENU_ITEMS, ...GUEST_AUTH_ITEMS] : MENU_ITEMS;
   const [mounted, setMounted] = useState(visible);
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false);
   const slideX = useRef(new Animated.Value(PANEL_WIDTH)).current;
@@ -77,6 +87,14 @@ export function SideMenuDrawer({
     }
     if (itemId === 'settings') {
       onNavigate('Settings');
+      return;
+    }
+    if (itemId === 'login') {
+      onAuthNavigate?.('Login');
+      return;
+    }
+    if (itemId === 'register') {
+      onAuthNavigate?.('Register');
     }
   }
 
@@ -152,7 +170,7 @@ export function SideMenuDrawer({
           </View>
 
           <View style={styles.list}>
-            {MENU_ITEMS.map((item) => (
+            {menuItems.map((item) => (
               <Pressable
                 key={item.id}
                 accessibilityRole="button"

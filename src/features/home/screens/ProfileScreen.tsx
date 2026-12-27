@@ -7,13 +7,15 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDisplayDate } from '@/utils/date.util';
 import { parseApiError } from '@/utils/error.util';
+import type { AppStackParamList } from '@/navigation/types';
 
 function getInitials(name: string | null, email: string): string {
   const source = name?.trim() || email.trim();
@@ -46,19 +48,34 @@ function DetailRow({ label, value }: DetailRowProps) {
 }
 
 export function ProfileScreen() {
-  const { user, fetchProfile, logout } = useAuth();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const {
+    user,
+    guest,
+    isGuest,
+    fetchProfile,
+    logout,
+    sessionNotice,
+    clearSessionNotice,
+    migrationRequired,
+  } = useAuth();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadProfile = useCallback(async () => {
+    if (isGuest) {
+      return;
+    }
+
     try {
       setErrorMessage(null);
       await fetchProfile();
     } catch (error) {
       setErrorMessage(parseApiError(error));
     }
-  }, [fetchProfile]);
+  }, [fetchProfile, isGuest]);
 
   useFocusEffect(
     useCallback(() => {
@@ -82,6 +99,53 @@ export function ProfileScreen() {
     } finally {
       setIsSigningOut(false);
     }
+  }
+
+  if (isGuest) {
+    const displayName = guest?.displayName ?? 'Guest';
+
+    return (
+      <SafeAreaView style={styles.safe} edges={['bottom']}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.hero}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>G</Text>
+            </View>
+            <Text style={styles.name}>{displayName}</Text>
+            <Text style={styles.email}>Guest session</Text>
+          </View>
+
+          {sessionNotice ? (
+            <Text style={styles.notice}>{sessionNotice}</Text>
+          ) : null}
+
+          <View style={styles.card}>
+            <DetailRow label="Guest ID" value={displayName} />
+            <View style={styles.divider} />
+            <DetailRow
+              label="Status"
+              value="Using My Cash without an account"
+            />
+          </View>
+
+          <Button
+            title="Sign in"
+            onPress={() => {
+              clearSessionNotice();
+              navigation.navigate('Login');
+            }}
+          />
+          <Button
+            title="Create account"
+            variant="secondary"
+            onPress={() => {
+              clearSessionNotice();
+              navigation.navigate('Register');
+            }}
+          />
+        </ScrollView>
+      </SafeAreaView>
+    );
   }
 
   if (!user) {
@@ -130,6 +194,13 @@ export function ProfileScreen() {
           <View style={styles.divider} />
           <DetailRow label="Member since" value={memberSince} />
         </View>
+
+        {migrationRequired ? (
+          <Button
+            title="Finish moving guest data"
+            onPress={() => navigation.navigate('GuestMigrationReview')}
+          />
+        ) : null}
 
         <Button
           title="Sign out"
@@ -190,6 +261,11 @@ const styles = StyleSheet.create({
   error: {
     fontSize: 14,
     color: colors.expense,
+    textAlign: 'center',
+  },
+  notice: {
+    fontSize: 14,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   card: {

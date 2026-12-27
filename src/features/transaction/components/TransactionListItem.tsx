@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { TransactionDto } from '@/types/api.types';
 import { colors, radii, spacing, typography } from '@/constants/theme';
@@ -8,6 +8,7 @@ import { getTransactionTypeOption } from '../constants/transaction-types';
 
 interface TransactionListItemProps {
   transaction: TransactionDto;
+  onPress?: (transaction: TransactionDto) => void;
 }
 
 function getTransactionTitle(transaction: TransactionDto): string {
@@ -24,7 +25,10 @@ function getTransactionTitle(transaction: TransactionDto): string {
   return transaction.category.name;
 }
 
-export function TransactionListItem({ transaction }: TransactionListItemProps) {
+export function TransactionListItem({
+  transaction,
+  onPress,
+}: TransactionListItemProps) {
   const { formatAmount } = useFormatMoney();
   const typeOption = getTransactionTypeOption(transaction.type);
   const isOutflow =
@@ -37,8 +41,8 @@ export function TransactionListItem({ transaction }: TransactionListItemProps) {
     typeOption.label,
   ];
 
-  return (
-    <View style={styles.row}>
+  const content = (
+    <>
       <View
         style={[
           styles.iconWrap,
@@ -75,7 +79,22 @@ export function TransactionListItem({ transaction }: TransactionListItemProps) {
         {isOutflow ? '−' : '+'}
         {formatAmount(transaction.amount)}
       </Text>
-    </View>
+    </>
+  );
+
+  if (!onPress) {
+    return <View style={styles.row}>{content}</View>;
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${typeOption.label}`}
+      onPress={() => onPress(transaction)}
+      style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
+    >
+      {content}
+    </Pressable>
   );
 }
 
@@ -88,6 +107,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md + 2,
     minHeight: 64,
+  },
+  pressed: {
+    opacity: 0.85,
   },
   iconWrap: {
     width: 40,

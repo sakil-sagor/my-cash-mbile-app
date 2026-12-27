@@ -145,3 +145,12 @@ export interface TransactionSummaryParams {
   startDate: string;
   endDate: string;
 }
+
+export interface ClearTransactionsResultDto {
+  deletedCount: number;
+}
+
+export interface DeleteAccountInput {
+  password?: string;
+  confirmation?: string;
+}

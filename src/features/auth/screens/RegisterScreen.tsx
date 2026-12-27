@@ -6,9 +6,11 @@ import { AuthForm } from '../components/AuthForm';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { useRegister } from '../hooks/useRegister';
 import { parseApiError } from '@/utils/error.util';
-import type { AuthStackParamList } from '@/navigation/types';
+import type { AppStackParamList } from '@/navigation/types';
+import { Button } from '@/components/ui/Button';
+import { navigateAfterAuth } from '../navigate-after-auth';
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
+type Props = NativeStackScreenProps<AppStackParamList, 'Register'>;
 
 export function RegisterScreen({ navigation }: Props) {
   const registerMutation = useRegister();
@@ -26,11 +28,16 @@ export function RegisterScreen({ navigation }: Props) {
           registerMutation.isError ? parseApiError(registerMutation.error) : undefined
         }
         onSubmit={(values) =>
-          registerMutation.mutate({
-            email: values.email,
-            password: values.password,
-            name: values.name,
-          })
+          registerMutation.mutate(
+            {
+              email: values.email,
+              password: values.password,
+              name: values.name,
+            },
+            {
+              onSuccess: () => navigateAfterAuth(navigation),
+            },
+          )
         }
       />
 
@@ -42,6 +49,12 @@ export function RegisterScreen({ navigation }: Props) {
           Sign in
         </Text>
       </Text>
+
+      <Button
+        title="Continue as guest"
+        variant="secondary"
+        onPress={() => navigation.navigate('Tabs')}
+      />
       </View>
     </ScreenWrapper>
   );

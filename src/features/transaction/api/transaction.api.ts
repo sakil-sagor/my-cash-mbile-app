@@ -2,6 +2,7 @@ import { apiClient } from '@/services/api/client';
 import { endpoints } from '@/services/api/endpoints';
 import type {
   ApiSuccessResponse,
+  ClearTransactionsResultDto,
   CreateTransactionDto,
   ListTransactionsParams,
   PaginatedTransactionsDto,
@@ -61,4 +62,13 @@ export async function deleteTransactionApi(id: string): Promise<void> {
   await apiClient.delete<ApiSuccessResponse<null>>(
     endpoints.transactions.delete(id),
   );
+}
+
+export async function clearTransactionsApi(): Promise<ClearTransactionsResultDto> {
+  const response = await apiClient.delete<
+    ApiSuccessResponse<ClearTransactionsResultDto>
+  >(endpoints.transactions.clear, {
+    data: { confirmation: 'DELETE' },
+  });
+  return response.data.data;
 }

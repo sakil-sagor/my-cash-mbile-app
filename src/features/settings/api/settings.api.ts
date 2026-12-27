@@ -1,6 +1,10 @@
 import { apiClient } from '@/services/api/client';
 import { endpoints } from '@/services/api/endpoints';
-import type { ApiSuccessResponse, UserProfileDto } from '@/types/api.types';
+import type {
+  ApiSuccessResponse,
+  DeleteAccountInput,
+  UserProfileDto,
+} from '@/types/api.types';
 
 export interface UpdateProfileInput {
   name: string;
@@ -28,4 +32,12 @@ export async function changePasswordApi(
     endpoints.auth.changePassword,
     input,
   );
+}
+
+export async function deleteAccountApi(
+  input: DeleteAccountInput,
+): Promise<void> {
+  await apiClient.delete<ApiSuccessResponse<null>>(endpoints.users.deleteMe, {
+    data: input,
+  });
 }

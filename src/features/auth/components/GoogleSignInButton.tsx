@@ -1,20 +1,38 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button } from '@/components/ui/Button';
 import { colors } from '@/constants/theme';
+import { useAuth } from '@/hooks/useAuth';
+import type { AppStackParamList } from '@/navigation/types';
 import { useGoogleLogin } from '../hooks/useGoogleLogin';
 import { parseApiError } from '@/utils/error.util';
+import { navigateAfterAuth } from '../navigate-after-auth';
 
 export function GoogleSignInButton() {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const { sessionKind } = useAuth();
   const { signInWithGoogle, isConfigured, isReady, isPending, isError, error } =
     useGoogleLogin();
   const [localError, setLocalError] = useState<string | undefined>();
+  const waitingForSessionRef = useRef(false);
+
+  useEffect(() => {
+    if (waitingForSessionRef.current && sessionKind === 'registered') {
+      waitingForSessionRef.current = false;
+      navigateAfterAuth(navigation);
+    }
+  }, [navigation, sessionKind]);
 
   const handlePress = async () => {
     setLocalError(undefined);
     try {
+      waitingForSessionRef.current = true;
       await signInWithGoogle();
     } catch (err) {
+      waitingForSessionRef.current = false;
       setLocalError(err instanceof Error ? err.message : 'Google sign-in failed');
     }
   };

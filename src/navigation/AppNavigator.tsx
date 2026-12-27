@@ -9,16 +9,25 @@ import { ProfileScreen } from '@/features/home/screens/ProfileScreen';
 import { ReportsScreen } from '@/features/home/screens/ReportsScreen';
 import { SettingsScreen } from '@/features/settings/screens/SettingsScreen';
 import { AddTransactionScreen } from '@/features/transaction/screens/AddTransactionScreen';
+import { EditTransactionScreen } from '@/features/transaction/screens/EditTransactionScreen';
+import { TransactionDetailScreen } from '@/features/transaction/screens/TransactionDetailScreen';
+import { LoginScreen } from '@/features/auth/screens/LoginScreen';
+import { RegisterScreen } from '@/features/auth/screens/RegisterScreen';
+import { GuestMigrationReviewScreen } from '@/features/guest/screens/GuestMigrationReviewScreen';
 import {
   createBottomTabNavigator,
   type BottomTabBarProps,
-  type BottomTabNavigationProp,
 } from '@react-navigation/bottom-tabs';
-import { useCallback, useRef, useState } from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { colors } from '@/constants/theme';
-import type { AppTabParamList } from './types';
+import { useAuth } from '@/hooks/useAuth';
+import type { AppStackParamList, AppTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
+const Stack = createNativeStackNavigator<AppStackParamList>();
 
 const stackHeaderOptions = {
   headerShown: true,
@@ -68,10 +77,11 @@ function AppTabBar({ state, navigation, onMenuPress }: AppTabBarProps) {
   );
 }
 
-export function AppNavigator() {
+function AppTabs() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const tabNavigationRef =
-    useRef<BottomTabNavigationProp<AppTabParamList> | null>(null);
+  const tabNavigationRef = useRef<BottomTabBarProps['navigation'] | null>(
+    null,
+  );
 
   const openMenu = useCallback(() => {
     setMenuOpen(true);
@@ -87,6 +97,9 @@ export function AppNavigator() {
     },
     [],
   );
+
+  const stackNavigation =
+    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
 
   return (
     <>
@@ -143,7 +156,70 @@ export function AppNavigator() {
         visible={menuOpen}
         onClose={closeMenu}
         onNavigate={handleMenuNavigate}
+        onAuthNavigate={(route) => stackNavigation.navigate(route)}
       />
     </>
+  );
+}
+
+export function AppNavigator() {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const { migrationRequired, sessionKind } = useAuth();
+
+  useEffect(() => {
+    if (migrationRequired && sessionKind === 'registered') {
+      navigation.navigate('GuestMigrationReview');
+    }
+  }, [migrationRequired, navigation, sessionKind]);
+
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name="Tabs"
+        component={AppTabs}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="TransactionDetail"
+        component={TransactionDetailScreen}
+        options={{
+          ...stackHeaderOptions,
+          title: 'Transaction',
+        }}
+      />
+      <Stack.Screen
+        name="EditTransaction"
+        component={EditTransactionScreen}
+        options={{
+          ...stackHeaderOptions,
+          title: 'Edit Transaction',
+        }}
+      />
+      <Stack.Screen
+        name="Login"
+        component={LoginScreen}
+        options={{
+          ...stackHeaderOptions,
+          title: 'Sign in',
+        }}
+      />
+      <Stack.Screen
+        name="Register"
+        component={RegisterScreen}
+        options={{
+          ...stackHeaderOptions,
+          title: 'Create account',
+        }}
+      />
+      <Stack.Screen
+        name="GuestMigrationReview"
+        component={GuestMigrationReviewScreen}
+        options={{
+          ...stackHeaderOptions,
+          title: 'Move guest data',
+        }}
+      />
+    </Stack.Navigator>
   );
 }

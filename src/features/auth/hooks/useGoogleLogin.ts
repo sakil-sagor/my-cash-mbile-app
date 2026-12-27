@@ -21,7 +21,16 @@ function getOAuthResponseError(
   }
 
   if (response.type === 'error') {
-    return response.error?.message ?? 'Google sign-in failed. Please try again.';
+    const oauthError = response.error;
+    if (
+      oauthError &&
+      typeof oauthError === 'object' &&
+      'message' in oauthError &&
+      typeof oauthError.message === 'string'
+    ) {
+      return oauthError.message;
+    }
+    return 'Google sign-in failed. Please try again.';
   }
 
   if (response.type === 'success' && !response.params.id_token) {
