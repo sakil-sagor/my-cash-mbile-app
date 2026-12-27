@@ -121,7 +121,10 @@ export function setupInterceptors(handlers: {
 
       const accessToken = await getAccessToken();
       if (!accessToken) {
-        handlers.onGuestUnauthorized();
+        const guestCredential = await getGuestCredential();
+        if (guestCredential) {
+          handlers.onGuestUnauthorized();
+        }
         return Promise.reject(error);
       }
 

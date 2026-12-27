@@ -30,6 +30,7 @@ function resetAuthStore(): void {
     sessionKind: null,
     isAuthenticated: null,
     isHydrating: false,
+    hasHydratedOnce: false,
     sessionNotice: null,
     migrationRequired: false,
     migrationInProgress: false,
@@ -168,5 +169,60 @@ describe('guest session hydration', () => {
     expect(useAuthStore.getState().sessionKind).toBe('registered');
     expect(useAuthStore.getState().user?.email).toBe('user@example.com');
     expect(createGuestSessionApiMock).not.toHaveBeenCalled();
+  });
+
+  it('collapses overlapping hydrate calls into one guest session request', async () => {
+    createGuestSessionApiMock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          setTimeout(() => {
+            resolve({
+              guestProfileId: 'guest-1',
+              displayName: 'Guest 1001',
+              displayNumber: 1001,
+              guestCredential: 'guest-secret',
+              status: 'ACTIVE',
+            });
+          }, 20);
+        }),
+    );
+
+    await Promise.all([
+      useAuthStore.getState().hydrate(),
+      useAuthStore.getState().hydrate(),
+    ]);
+
+    expect(createGuestSessionApiMock).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().sessionKind).toBe('guest');
+  });
+
+  it('fails closed to an unauthenticated recovery state when guest bootstrap fails', async () => {
+    createGuestSessionApiMock.mockRejectedValue(new Error('Route not found'));
+
+    await useAuthStore.getState().hydrate();
+
+    expect(createGuestSessionApiMock).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().hasHydratedOnce).toBe(true);
+    expect(useAuthStore.getState().sessionKind).toBeNull();
+    expect(useAuthStore.getState().sessionNotice).toBe('Route not found');
+  });
+
+  it('restores an invalid guest session once and then fails closed', async () => {
+    await setGuestCredentials({
+      guestProfileId: 'guest-1',
+      guestCredential: 'guest-secret',
+    });
+    await useAuthStore.getState().hydrate();
+
+    createGuestSessionApiMock.mockClear();
+    createGuestSessionApiMock.mockRejectedValue(new Error('Route not found'));
+
+    await useAuthStore.getState().restoreInvalidGuestSession();
+    await useAuthStore.getState().restoreInvalidGuestSession();
+
+    expect(createGuestSessionApiMock).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().sessionKind).toBeNull();
   });
 });

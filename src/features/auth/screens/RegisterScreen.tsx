@@ -6,55 +6,78 @@ import { AuthForm } from '../components/AuthForm';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { useRegister } from '../hooks/useRegister';
 import { parseApiError } from '@/utils/error.util';
-import type { AppStackParamList } from '@/navigation/types';
+import type { AppStackParamList, AuthStackParamList } from '@/navigation/types';
 import { Button } from '@/components/ui/Button';
-import { navigateAfterAuth } from '../navigate-after-auth';
+import { continueAsGuest, navigateAfterAuth } from '../navigate-after-auth';
+import { useAuth } from '@/hooks/useAuth';
 
-type Props = NativeStackScreenProps<AppStackParamList, 'Register'>;
+type Props = NativeStackScreenProps<
+  AppStackParamList & AuthStackParamList,
+  'Register'
+>;
 
 export function RegisterScreen({ navigation }: Props) {
   const registerMutation = useRegister();
+  const { sessionNotice, hydrate, clearSessionNotice } = useAuth();
 
   return (
     <ScreenWrapper>
       <View style={styles.container}>
-      <Text style={styles.title}>Create account</Text>
-      <Text style={styles.subtitle}>Start managing your cash with My Cash</Text>
-
-      <AuthForm
-        mode="register"
-        loading={registerMutation.isPending}
-        errorMessage={
-          registerMutation.isError ? parseApiError(registerMutation.error) : undefined
-        }
-        onSubmit={(values) =>
-          registerMutation.mutate(
-            {
-              email: values.email,
-              password: values.password,
-              name: values.name,
-            },
-            {
-              onSuccess: () => navigateAfterAuth(navigation),
-            },
-          )
-        }
-      />
-
-      <GoogleSignInButton />
-
-      <Text style={styles.footer}>
-        Already have an account?{' '}
-        <Text style={styles.link} onPress={() => navigation.navigate('Login')}>
-          Sign in
+        <Text style={styles.title}>Create account</Text>
+        <Text style={styles.subtitle}>
+          Start managing your cash with My Cash
         </Text>
-      </Text>
 
-      <Button
-        title="Continue as guest"
-        variant="secondary"
-        onPress={() => navigation.navigate('Tabs')}
-      />
+        {sessionNotice ? (
+          <Text style={styles.notice}>{sessionNotice}</Text>
+        ) : null}
+
+        <AuthForm
+          mode="register"
+          loading={registerMutation.isPending}
+          errorMessage={
+            registerMutation.isError
+              ? parseApiError(registerMutation.error)
+              : undefined
+          }
+          onSubmit={(values) =>
+            registerMutation.mutate(
+              {
+                email: values.email,
+                password: values.password,
+                name: values.name,
+              },
+              {
+                onSuccess: () => {
+                  clearSessionNotice();
+                  navigateAfterAuth(navigation);
+                },
+              },
+            )
+          }
+        />
+
+        <GoogleSignInButton />
+
+        <Text style={styles.footer}>
+          Already have an account?{' '}
+          <Text
+            style={styles.link}
+            onPress={() => navigation.navigate('Login')}
+          >
+            Sign in
+          </Text>
+        </Text>
+
+        <Button
+          title="Continue as guest"
+          variant="secondary"
+          onPress={() =>
+            continueAsGuest(navigation, () => {
+              void hydrate();
+            })
+          }
+        />
       </View>
     </ScreenWrapper>
   );
@@ -73,6 +96,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.textSecondary,
     marginBottom: 8,
+  },
+  notice: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.textSecondary,
   },
   footer: {
     textAlign: 'center',

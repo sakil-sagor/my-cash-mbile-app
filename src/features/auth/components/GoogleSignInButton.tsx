@@ -5,14 +5,16 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button } from '@/components/ui/Button';
 import { colors } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
-import type { AppStackParamList } from '@/navigation/types';
+import type { AppStackParamList, AuthStackParamList } from '@/navigation/types';
 import { useGoogleLogin } from '../hooks/useGoogleLogin';
 import { parseApiError } from '@/utils/error.util';
 import { navigateAfterAuth } from '../navigate-after-auth';
 
 export function GoogleSignInButton() {
   const navigation =
-    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+    useNavigation<
+      NativeStackNavigationProp<AppStackParamList & AuthStackParamList>
+    >();
   const { sessionKind } = useAuth();
   const { signInWithGoogle, isConfigured, isReady, isPending, isError, error } =
     useGoogleLogin();

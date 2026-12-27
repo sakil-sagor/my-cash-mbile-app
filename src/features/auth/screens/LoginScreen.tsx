@@ -6,48 +6,69 @@ import { AuthForm } from '../components/AuthForm';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { useLogin } from '../hooks/useLogin';
 import { parseApiError } from '@/utils/error.util';
-import type { AppStackParamList } from '@/navigation/types';
+import type { AppStackParamList, AuthStackParamList } from '@/navigation/types';
 import { Button } from '@/components/ui/Button';
-import { navigateAfterAuth } from '../navigate-after-auth';
+import { continueAsGuest, navigateAfterAuth } from '../navigate-after-auth';
+import { useAuth } from '@/hooks/useAuth';
 
-type Props = NativeStackScreenProps<AppStackParamList, 'Login'>;
+type Props = NativeStackScreenProps<
+  AppStackParamList & AuthStackParamList,
+  'Login'
+>;
 
 export function LoginScreen({ navigation }: Props) {
   const loginMutation = useLogin();
+  const { sessionNotice, hydrate, clearSessionNotice } = useAuth();
 
   return (
     <ScreenWrapper>
       <View style={styles.container}>
-      <Text style={styles.title}>Welcome back</Text>
-      <Text style={styles.subtitle}>Sign in to your My Cash account</Text>
+        <Text style={styles.title}>Welcome back</Text>
+        <Text style={styles.subtitle}>Sign in to your My Cash account</Text>
 
-      <AuthForm
-        mode="login"
-        loading={loginMutation.isPending}
-        errorMessage={
-          loginMutation.isError ? parseApiError(loginMutation.error) : undefined
-        }
-        onSubmit={(values) =>
-          loginMutation.mutate(values, {
-            onSuccess: () => navigateAfterAuth(navigation),
-          })
-        }
-      />
+        {sessionNotice ? (
+          <Text style={styles.notice}>{sessionNotice}</Text>
+        ) : null}
 
-      <GoogleSignInButton />
+        <AuthForm
+          mode="login"
+          loading={loginMutation.isPending}
+          errorMessage={
+            loginMutation.isError
+              ? parseApiError(loginMutation.error)
+              : undefined
+          }
+          onSubmit={(values) =>
+            loginMutation.mutate(values, {
+              onSuccess: () => {
+                clearSessionNotice();
+                navigateAfterAuth(navigation);
+              },
+            })
+          }
+        />
 
-      <Text style={styles.footer}>
-        Don&apos;t have an account?{' '}
-        <Text style={styles.link} onPress={() => navigation.navigate('Register')}>
-          Sign up
+        <GoogleSignInButton />
+
+        <Text style={styles.footer}>
+          Don&apos;t have an account?{' '}
+          <Text
+            style={styles.link}
+            onPress={() => navigation.navigate('Register')}
+          >
+            Sign up
+          </Text>
         </Text>
-      </Text>
 
-      <Button
-        title="Continue as guest"
-        variant="secondary"
-        onPress={() => navigation.navigate('Tabs')}
-      />
+        <Button
+          title="Continue as guest"
+          variant="secondary"
+          onPress={() =>
+            continueAsGuest(navigation, () => {
+              void hydrate();
+            })
+          }
+        />
       </View>
     </ScreenWrapper>
   );
@@ -66,6 +87,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.textSecondary,
     marginBottom: 8,
+  },
+  notice: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.textSecondary,
   },
   footer: {
     textAlign: 'center',

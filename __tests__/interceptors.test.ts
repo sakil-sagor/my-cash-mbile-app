@@ -105,6 +105,28 @@ describe('API interceptors', () => {
     expect(onRegisteredUnauthorized).not.toHaveBeenCalled();
   });
 
+  it('does not restore a guest session when no guest credential is stored', async () => {
+    const handler = apiClient.interceptors.response as unknown as {
+      handlers: Array<{
+        rejected?: (error: unknown) => Promise<unknown>;
+      }>;
+    };
+    const interceptor = handler.handlers.find((item) => item.rejected);
+    if (!interceptor?.rejected) {
+      throw new Error('Response interceptor was not registered');
+    }
+
+    await expect(
+      interceptor.rejected({
+        response: { status: 401 },
+        config: { url: '/api/v1/transactions', headers: {} },
+      }),
+    ).rejects.toBeTruthy();
+
+    expect(onGuestUnauthorized).not.toHaveBeenCalled();
+    expect(onRegisteredUnauthorized).not.toHaveBeenCalled();
+  });
+
   it('does not attach credentials to public guest session creation', async () => {
     await setGuestCredentials({
       guestProfileId: 'guest-1',

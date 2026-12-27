@@ -6,6 +6,7 @@ export function useAuth() {
   const sessionKind = useAuthStore((state) => state.sessionKind);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isHydrating = useAuthStore((state) => state.isHydrating);
+  const hasHydratedOnce = useAuthStore((state) => state.hasHydratedOnce);
   const sessionNotice = useAuthStore((state) => state.sessionNotice);
   const migrationRequired = useAuthStore((state) => state.migrationRequired);
   const migrationInProgress = useAuthStore((state) => state.migrationInProgress);
@@ -27,6 +28,7 @@ export function useAuth() {
     isGuest: sessionKind === 'guest',
     isAuthenticated,
     isHydrating,
+    hasHydratedOnce,
     sessionNotice,
     migrationRequired,
     migrationInProgress,

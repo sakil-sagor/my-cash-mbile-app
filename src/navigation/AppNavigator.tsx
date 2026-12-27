@@ -166,9 +166,18 @@ export function AppNavigator() {
   const navigation =
     useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { migrationRequired, sessionKind } = useAuth();
+  const openedMigrationReviewRef = useRef(false);
 
   useEffect(() => {
-    if (migrationRequired && sessionKind === 'registered') {
+    if (!(migrationRequired && sessionKind === 'registered')) {
+      if (!migrationRequired) {
+        openedMigrationReviewRef.current = false;
+      }
+      return;
+    }
+
+    if (!openedMigrationReviewRef.current) {
+      openedMigrationReviewRef.current = true;
       navigation.navigate('GuestMigrationReview');
     }
   }, [migrationRequired, navigation, sessionKind]);
